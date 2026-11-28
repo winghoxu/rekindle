@@ -5,7 +5,7 @@ export type Recording = { blob: Blob; duration: number }
 export function checkAudio(blob: Blob, duration: number) {
   if (!blob.size || blob.size > AUDIO_LIMIT) throw new Error('Choose audio under 10 MiB. Your previous recording is still available.')
   if (!Number.isFinite(duration) || duration <= 0 || duration > DURATION_LIMIT) throw new Error('Choose audio that is no more than two minutes long.')
-  if (!/^audio\/(webm|mp4|mpeg|wav|x-wav|ogg)(;.*)?$/.test(blob.type)) throw new Error('Choose a WebM, MP4, MP3, WAV or Ogg audio file.')
+  if (!/^audio\/(webm|mp4|x-m4a|mpeg|wav|x-wav|ogg)(;.*)?$/.test(blob.type)) throw new Error('Choose a WebM, MP4, MP3, WAV or Ogg audio file.')
 }
 export async function readAudio(file: File): Promise<Recording> {
   if (!file.size || file.size > AUDIO_LIMIT) throw new Error('Choose audio under 10 MiB.')
@@ -13,7 +13,7 @@ export async function readAudio(file: File): Promise<Recording> {
   try {
     const decoded = await context.decodeAudioData(await file.arrayBuffer())
     checkAudio(file, decoded.duration)
-    return { blob: file, duration: decoded.duration }
+    return { blob: file.type === 'audio/x-m4a' ? file.slice(0, file.size, 'audio/mp4') : file, duration: decoded.duration }
   } catch (error) { throw new Error(error instanceof Error ? error.message : 'This audio could not be read. Try another file.') }
   finally { await context.close() }
 }

@@ -19,8 +19,10 @@
 - [x] 5.1 Run required app checks, lint, type checking and both app/standalone builds after all source and test authoring; fix failures without weakening checks. Record results.
 - [ ] 5.2 Run /save after implementation for the required gate and deployed preview; verify real transcription and translation preserve the fixture's meaning and quantities. Block release if Cantonese quality or service access fails.
 - [ ] 5.3 Verify the HTTPS preview at 320, 390 and 430 pixels and desktop width; check real iOS Safari and Android Chrome microphone permission, capture, playback, interrupted recording, translation, reload persistence and errors. Record device/browser evidence and clearly name any check that could not run.
-- [ ] 5.4 Build the preview review page and provide its working phone link; verify that old typed drafts and sample memories still work and no secrets or submitted audio/text appear in responses or logs.
+- [x] 5.4 Build the preview review page and provide its working phone link; verify that old typed drafts and sample memories still work and no secrets or submitted audio/text appear in responses or logs.
 
 ## Local implementation evidence
 
 2026-11-28: Required local check completed with `LOCAL_CHECKS=pass`. The full suite passed 854 tests and 100% statements, branches, functions and lines; 20 runtime tests passed. Lint, TypeScript, unused-code and duplication checks passed. Both `build:rekindle` and `build:app` passed. These are local pre-checks, not the publishing gate. Tasks 5.2–5.4 remain for deployed and phone acceptance.
+
+Evidence: [preview checks](acceptance.md). Tasks 5.2 and 5.3 remain open for Cantonese quality, physical phone acceptance and the remote gate.

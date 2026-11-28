@@ -10,7 +10,7 @@ export interface VoiceEnv {
 }
 const maxAudio = 10 * 1024 * 1024
 const audioInput = z.object({ audio: z.string().min(1).max(Math.ceil(maxAudio / 3) * 4),
-  mime: z.string().regex(/^audio\/(webm|mp4|mpeg|wav|x-wav|ogg)(;.*)?$/), duration: z.number().positive().max(120) })
+  mime: z.string().regex(/^audio\/(webm|mp4|x-m4a|mpeg|wav|x-wav|ogg)(;.*)?$/), duration: z.number().positive().max(120) })
 const textInput = z.object({ text: z.string().trim().min(1).max(4000), revision: z.number().int().nonnegative() })
 const output = z.object({ text: z.string().trim().min(1).max(8000) })
 export const reply = (body: object, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })

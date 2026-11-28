@@ -115,3 +115,10 @@ it('accepts the two-minute decoded boundary and treats zero-duration silence as 
   expect(response.status).toBe(422)
   expect(await response.text()).toContain('No clear speech')
 })
+
+it('accepts the browser M4A MIME alias for an MP4 recording', async () => {
+  const env = setup({ text: '阿嫲嘅故事', transcription_info: { duration: 7.623 } })
+  const response = await processVoice(request({ audio: btoa('aac-in-mp4'), mime: 'audio/x-m4a', duration: 7.623 }), env, 'transcribe')
+  expect(response.status).toBe(200)
+  expect(env.AI.run).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ audio: btoa('aac-in-mp4') }))
+})

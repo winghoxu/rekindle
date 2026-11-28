@@ -87,7 +87,7 @@ export function Recorder({ onRecording, onActive }: { onRecording: (recording: R
       {state === 'permission' && <Button type="button" variant="ghost" onClick={() => { cancelAttempt(); setState('ready'); onActive(false) }}>Cancel microphone request</Button>}
     </div>
     <div className="grid gap-2"><Label htmlFor="voice-file" className="min-h-11"><Upload className="size-4" />Or choose an audio file</Label>
-      <Input id="voice-file" type="file" accept="audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg" disabled={busy} className="min-h-11" onChange={async event => {
+      <Input id="voice-file" type="file" accept="audio/webm,audio/mp4,audio/x-m4a,.m4a,audio/mpeg,audio/wav,audio/ogg" disabled={busy} className="min-h-11" onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if (!file) return
         setState('file'); onActive(true); setError('')
         try { const audio = await readAudio(file); if (alive.current) onRecording(audio) }

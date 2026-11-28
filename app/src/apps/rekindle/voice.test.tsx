@@ -292,3 +292,18 @@ it('cancels pending microphone access on background and stops a late stream afte
   expect(capture).not.toHaveBeenCalled()
   expect(screen.getByRole('button', { name: 'Start recording' }).hasAttribute('disabled')).toBe(false)
 })
+
+it('normalizes the browser M4A MIME alias while retaining the uploaded audio bytes', async () => {
+  const close = vi.fn(async () => {})
+  vi.stubGlobal('AudioContext', class { close = close; decodeAudioData = async () => ({ duration: 7.623 }) })
+  const file = new File(['aac-in-mp4'], 'family.m4a', { type: 'audio/x-m4a' })
+  file.arrayBuffer = async () => new ArrayBuffer(10)
+  const recording = await readAudio(file)
+  expect(recording.blob.type).toBe('audio/mp4')
+  expect(await audioBase64(recording.blob)).toBe(btoa('aac-in-mp4'))
+  expect(recording.duration).toBe(7.623)
+  expect(close).toHaveBeenCalled()
+  expect(() => checkAudio(file, 7.623)).not.toThrow()
+  render(<Recorder onActive={vi.fn()} onRecording={vi.fn()} />)
+  expect(screen.getByLabelText('Or choose an audio file').getAttribute('accept')).toContain('.m4a')
+})
