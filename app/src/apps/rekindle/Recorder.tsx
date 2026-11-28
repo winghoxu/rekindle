@@ -3,6 +3,7 @@ import { Mic, Square, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { clock } from './format'
 import { AUDIO_LIMIT, audioTypes, checkAudio, readAudio, type Recording } from './audio'
 
 export function Recorder({ onRecording, onActive }: { onRecording: (recording: Recording) => void; onActive: (active: boolean) => void }) {
@@ -78,14 +79,15 @@ export function Recorder({ onRecording, onActive }: { onRecording: (recording: R
   }
   const busy = state !== 'ready'
   return <section className="grid gap-4" aria-label="Record a Cantonese story">
-    <div className="grid justify-items-center gap-4 rounded-xl bg-muted px-6 py-8 text-center">
-      <Mic aria-hidden="true" className="size-8 text-primary" />
-      <div className="space-y-2"><h3 className="font-bold text-2xl">Keep their voice.</h3><p className="text-sm text-muted-foreground">A favourite dish. A small story. In their own words.</p></div>
-      <p role="status" className="text-sm tabular-nums">{state === 'recording' ? `Recording · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} / 2:00` : state === 'permission' ? 'Waiting for microphone access…' : state === 'file' ? 'Checking audio…' : 'Cantonese · Up to 2 minutes'}</p>
-      {state === 'recording' ? <Button type="button" className="min-h-11 rounded-full px-6" onClick={stop}><Square />Stop recording</Button>
-        : <Button type="button" disabled={busy} className="min-h-11 rounded-full px-6" onClick={() => void start()}><Mic />Start recording</Button>}
-      {state === 'permission' && <Button type="button" variant="ghost" onClick={() => { cancelAttempt(); setState('ready'); onActive(false) }}>Cancel microphone request</Button>}
+    <div className="ember-card grid gap-3">
+      <div className="ember-wave"><span aria-hidden="true" className="ember-play"><Mic /></span>
+        <span aria-hidden="true" className="ember-bars">{Array.from({ length: 14 }, (_, index) => <i key={index} data-on={state === 'recording' && index < Math.ceil(seconds / 120 * 14) ? '' : undefined} />)}</span>
+        <span className="ember-mono tabular-nums">{clock(seconds)} / 2:00</span></div>
+      <p role="status" className="text-sm text-muted-foreground">{state === 'recording' ? `Recording · ${clock(seconds)} / 2:00` : state === 'permission' ? 'Waiting for microphone access…' : state === 'file' ? 'Checking audio…' : 'Cantonese · Up to 2 minutes. Tap to record, or upload a voice note.'}</p>
     </div>
+    {state === 'recording' ? <Button type="button" className="ember-start" onClick={stop}><Square />Stop recording</Button>
+      : <Button type="button" disabled={busy} className="ember-start" onClick={() => void start()}><Mic />Start recording</Button>}
+    {state === 'permission' && <Button type="button" variant="ghost" onClick={() => { cancelAttempt(); setState('ready'); onActive(false) }}>Cancel microphone request</Button>}
     <div className="grid gap-2"><Label htmlFor="voice-file" className="min-h-11"><Upload className="size-4" />Or choose an audio file</Label>
       <Input id="voice-file" type="file" accept="audio/webm,audio/mp4,audio/x-m4a,.m4a,audio/mpeg,audio/wav,audio/ogg" disabled={busy} className="min-h-11" onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if (!file) return

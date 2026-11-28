@@ -8,17 +8,21 @@ beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function album() {
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Open the family album' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Start your personal journey' }))
 }
 function change(label: string, value: string) { fireEvent.change(screen.getByLabelText(label), { target: { value } }) }
+function write() {
+  fireEvent.click(screen.getByRole('button', { name: 'Record a memory' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Write the story instead' }))
+}
 function draft(story = 'A warm lunch.') {
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  write()
   change('Your story', story)
 }
 function save() { fireEvent.submit(screen.getByLabelText('Your story').closest('form')!) }
 async function close(label = 'Back to album') {
   fireEvent.click(screen.getByRole('button', { name: label }))
-  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await vi.waitFor(() => expect(screen.queryByRole(label === 'Close' ? 'dialog' : 'article')).toBeNull())
 }
 it('suggests titles, keeps custom titles, and offers existing and new optional values', () => {
   album(); draft('First line\nSecond line')
@@ -36,12 +40,12 @@ it('retains words through Close, Back, Explore and a new save clears capture', a
   await close('Close')
   fireEvent.click(screen.getByRole('button', { name: 'Globe' }))
   fireEvent.click(screen.getByRole('button', { name: 'Family' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  write()
   expect((screen.getByLabelText('Your story') as HTMLTextAreaElement).value).toBe('Keep these words')
   await act(async () => { window.history.back() })
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' })); save(); await close()
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  write(); save(); await close()
+  write()
   expect((screen.getByLabelText('Your story') as HTMLTextAreaElement).value).toBe('')
 })
 it('validates stories, keeps fields after failure, copies recovery details and retries', async () => {
@@ -63,7 +67,7 @@ it('validates stories, keeps fields after failure, copies recovery details and r
   fireEvent.click(screen.getByRole('button', { name: 'Copy story' }))
   await screen.findByText('Copy is not available. Select and copy your words in the form.')
   fail.mockRestore(); fireEvent.click(screen.getByRole('button', { name: 'Try saving again' }))
-  expect(screen.getByRole('dialog').textContent).toContain('Local draft')
+  expect(screen.getByRole('article').textContent).toContain('Local draft')
 })
 it('does not overwrite concurrent edits and keeps unfinished edits through Cancel', async () => {
   album(); draft(); save()
@@ -103,26 +107,27 @@ it('keeps entry usable when storage is unavailable and honors an explicit welcom
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied') })
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied') })
   album()
-  expect(screen.getByRole('button', { name: 'Add a memory' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Record a memory' })).toBeTruthy()
   cleanup(); window.history.replaceState(null, '', '/?view=welcome'); render(<App />)
-  expect(screen.getByRole('button', { name: 'Open the family album' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Start your personal journey' })).toBeTruthy()
 })
 
 it('returns to the first welcome with browser Back after entering the album', async () => {
   album()
   await act(async () => { window.history.back() })
-  await screen.findByRole('button', { name: 'Open the family album' })
+  await screen.findByRole('button', { name: 'Start your personal journey' })
 })
 
 it('dismisses capture and details with Escape and retains the unfinished story', async () => {
   album(); draft('Words kept after Escape')
   fireEvent.keyDown(screen.getByLabelText('Your story'), { key: 'Escape' })
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  write()
   expect((screen.getByLabelText('Your story') as HTMLTextAreaElement).value).toBe('Words kept after Escape')
   save()
-  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  fireEvent.keyDown(screen.getByRole('article'), { key: 'Escape' })
+  await vi.waitFor(() => expect(screen.queryByRole('article')).toBeNull())
 })
 it('opens direct capture and local edit links without requiring the welcome', async () => {
   window.history.replaceState(null, '', '/?capture=new'); render(<App />)
@@ -137,11 +142,11 @@ it('opens direct capture and local edit links without requiring the welcome', as
 })
 it('does not expose editing for a sample link and ignores invalid capture values', () => {
   window.history.replaceState(null, '', '/?view=welcome&memory=eggs&capture=edit'); render(<App />)
-  expect(screen.getByRole('dialog').textContent).toContain('Sunday tomato eggs')
+  expect(screen.getByRole('article').textContent).toContain('Sunday tomato eggs')
   expect(screen.queryByLabelText('Your story')).toBeNull()
   cleanup(); window.history.replaceState(null, '', '/?view=album&capture=invalid'); render(<App />)
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('button', { name: 'Add a memory' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Record a memory' })).toBeTruthy()
 })
 
 it('keeps pending edits after a storage event removes the active record', async () => {
@@ -214,16 +219,16 @@ it('restores the matching pending edit when Back returns from another memory', a
 
 it('returns to the welcome after browser Forward leaves no in-app Back step', () => {
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Open the family album' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Start your personal journey' }))
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
   act(() => { window.history.pushState(null, '', '?view=globe'); window.dispatchEvent(new PopStateEvent('popstate')) })
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(screen.getByRole('button', { name: 'Explore the globe' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Explore the memory globe' })).toBeTruthy()
 })
 it('opens returning visitors in the album and gives direct views a safe Back destination', () => {
   localStorage.setItem('rekindle-album-visited-v1', 'yes'); render(<App />)
   expect(screen.getByRole('heading', { name: 'Our table, through time.' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Family' }))
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(screen.getByRole('button', { name: 'Explore the globe' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Explore the memory globe' })).toBeTruthy()
 })

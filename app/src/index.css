@@ -155,32 +155,102 @@
   }
 }
 
-/* Ember tokens also wrap portal dialogs; the workspace retains its own theme. */
+/* Ember tokens also wrap portal dialogs; the workspace retains its own theme. Roles follow the team's Figma phone file. */
 @font-face { font-family: "Intel One Mono"; src: url("/rekindle/IntelOneMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Intel One Mono"; src: url("/rekindle/IntelOneMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/rekindle/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Merge One"; src: url("/rekindle/merge-one.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/rekindle/caveat.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 .ember-app {
-  --background: #fffbf7; --foreground: #2d211c; --card: #fffbf7; --card-foreground: #2d211c;
-  --primary: #a71608; --primary-foreground: #ffffff; --muted-foreground: #70625a;
-  --border: #dfcec4; --input: #dfcec4; --ring: #a71608; --secondary: #f3e9df;
-  --accent: #f3e9df; --accent-foreground: #2d211c; --destructive: #a71608;
-  --ember-land: #e6d5c4; --ember-water: #fff8f0;
-  font-family: "Intel One Mono", ui-monospace, system-ui, sans-serif;
-  font-synthesis: none; font-size: 15px; line-height: 1.55; color: var(--foreground); background: var(--background);
+  --background: #fff5ed; --foreground: #2d211c; --card: #ffffff; --card-foreground: #2d211c;
+  --primary: #a71608; --primary-foreground: #ffffff; --muted-foreground: #70625a; --muted: #fbeee5;
+  --border: #ecd6cc; --input: #e9cfc5; --ring: #a71608; --secondary: #f3e9df;
+  --accent: #fbeee5; --accent-foreground: #2d211c; --destructive: #a71608;
+  --ember-land: #e6d5c4; --ember-water: #fffaf6; --ember-rail: #e2c9bf; --ember-bar: #e8c4bc;
+  --ember-sans: "Inter", system-ui, sans-serif; --ember-mono: "Intel One Mono", ui-monospace, monospace;
+  --ember-head: "Merge One", "Inter", system-ui, sans-serif;
+  font-family: var(--ember-sans);
+  font-synthesis: none; font-size: 15px; line-height: 1.5; color: var(--foreground); background: var(--background);
   overflow-wrap: anywhere; color-scheme: light;
 }
-.ember-frame { max-width: 760px; margin: 0 auto; padding: 24px 24px calc(112px + env(safe-area-inset-bottom)); }
-.ember-app h1, .ember-app [data-slot="dialog-title"] { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.035em; }
-.ember-app h2 { font-size: 20px; font-weight: 700; }
-.ember-app [data-slot="button"] { min-height: 48px; border-radius: 4px; font-weight: 700; white-space: normal; height: auto; }
-.ember-app input, .ember-app select { min-height: 48px; font-size: 15px; box-shadow: none; }
-.ember-app [data-slot="native-select-wrapper"] { width: 100%; }
-.ember-app [aria-current="page"], .ember-app [aria-pressed="true"] { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
-.ember-tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-around; gap: 4px; border-top: 1px solid var(--border); background: var(--background); padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
-.ember-tabs [data-slot="button"] { display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
-.ember-memory img { padding: 0; }
+.ember-frame { max-width: 760px; margin: 0 auto; padding: 24px 24px calc(120px + env(safe-area-inset-bottom)); }
+.ember-app h1, .ember-app h2, .ember-app [data-slot="dialog-title"], .ember-title {
+  font-family: var(--ember-head); font-weight: 400; color: var(--primary); letter-spacing: 0;
+}
+.ember-app h1, .ember-app [data-slot="dialog-title"] { font-size: 30px; line-height: 1.2; }
+.ember-app h2 { font-size: 22px; line-height: 1.3; }
+.ember-app h3 { font-family: var(--ember-head); font-weight: 400; font-size: 20px; line-height: 1.3; color: var(--primary); }
+.ember-title { font-size: 20px; line-height: 1.25; display: block; }
+.ember-app .ember-ink { color: var(--foreground); }
+.ember-app .ember-welcome-title { font-family: var(--ember-sans); font-weight: 600; font-size: 28px; color: var(--foreground); text-align: center; }
+.ember-label { font: 700 12px/1.3 var(--ember-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
+.ember-label-muted { color: var(--muted-foreground); }
+.ember-mono { font-family: var(--ember-mono); font-size: 13px; color: var(--muted-foreground); }
+.ember-cook { font-family: "Caveat", cursive; font-size: 24px; line-height: 1.25; color: var(--primary); }
+.ember-cook-ink { color: var(--foreground); }
+.ember-zh { font-family: var(--ember-sans); font-size: 20px; color: var(--muted-foreground); }
+.ember-en { font-family: "Caveat", cursive; font-size: 26px; line-height: 1.2; color: var(--foreground); }
+.ember-brand { font-family: var(--ember-sans); font-size: 22px; font-weight: 500; color: var(--primary); }
+.ember-app [data-slot="button"] { min-height: 44px; font-family: var(--ember-sans); font-weight: 600; white-space: normal; height: auto; border-radius: 999px; }
+.ember-app [data-slot="button"][data-variant="default"], .ember-app [data-slot="button"][data-variant="outline"] {
+  min-height: 52px; padding: 8px 24px; font-size: 16px;
+}
+.ember-app [data-slot="button"][data-variant="default"] { box-shadow: 0 4px 10px rgb(167 22 8 / 0.25); }
+.ember-app [data-slot="button"][data-variant="default"]:hover { background: #ca0000; }
+.ember-app [data-slot="button"][data-variant="outline"] { border: 1.5px solid var(--primary); color: var(--primary); background: transparent; box-shadow: none; }
+.ember-app [data-slot="button"][data-variant="outline"]:hover { background: var(--muted); color: var(--primary); }
+.ember-app [data-slot="button"][data-variant="outline"][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.ember-app [data-slot="button"][data-variant="ghost"], .ember-app [data-slot="button"][data-variant="link"] { color: var(--primary); }
+.ember-start { justify-content: flex-start; width: 100%; }
+.ember-app input, .ember-app select { min-height: 48px; font-size: 15px; box-shadow: none; background: var(--card); border-radius: 10px; }
+.ember-app input[type="file"] { min-height: 44px; }
+.ember-search { position: relative; }
+.ember-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted-foreground); pointer-events: none; }
+.ember-search input { padding-left: 44px; }
+.ember-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.ember-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ember-pills-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ember-scope [data-slot="button"][data-variant] { color: var(--muted-foreground); font-weight: 500; padding-left: 0; padding-right: 0; }
+.ember-scope [data-slot="button"][data-variant][aria-pressed="true"] { color: var(--primary); font-weight: 600; }
+.ember-scope [data-slot="button"][data-variant="link"] { color: var(--primary); }
+.ember-art { display: block; margin: 0 auto; mix-blend-mode: multiply; }
+.ember-plates { position: relative; height: 210px; margin: 0 -24px; overflow: hidden; }
+.ember-plates img { position: absolute; mix-blend-mode: multiply; }
+.ember-plates img:first-child { left: -30px; top: 0; width: 170px; }
+.ember-plates img:last-child { right: -30px; top: 70px; width: 160px; }
+.ember-timeline { display: grid; grid-template-columns: 24px 1fr; gap: 16px; }
+.ember-rail { position: relative; }
+.ember-rail::before { content: ""; position: absolute; left: 7px; top: 22px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.ember-rail::after { content: ""; position: absolute; left: 11.5px; top: 40px; bottom: -16px; width: 1px; background: var(--ember-rail); }
+.ember-memory { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: center; width: 100%; text-align: left; }
+.ember-memory:hover .ember-title { color: #ca0000; }
+.ember-memory img { padding: 0; mix-blend-mode: multiply; }
 .ember-memory > div { aspect-ratio: 1; }
-.ember-dialog { max-height: 90dvh; overflow-y: auto; padding: 32px 24px; border-radius: 4px; box-shadow: none; }
-.ember-dialog blockquote { font-size: 16px; line-height: 1.6; }
+.ember-wave { display: flex; align-items: center; gap: 12px; }
+.ember-play, .ember-app [data-slot="button"].ember-play { width: 48px; height: 48px; min-height: 48px; border-radius: 50%; padding: 0; flex: none; background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; }
+.ember-play svg { width: 20px; height: 20px; }
+.ember-bars { display: flex; gap: 4px; align-items: center; flex: 1; min-width: 0; height: 32px; overflow: hidden; }
+.ember-bars i { width: 3px; flex: none; border-radius: 2px; background: var(--ember-bar); height: 12px; }
+.ember-bars i[data-on] { background: var(--primary); }
+.ember-bars i:nth-child(7n + 1) { height: 10px; } .ember-bars i:nth-child(7n + 2) { height: 18px; }
+.ember-bars i:nth-child(7n + 3) { height: 12px; } .ember-bars i:nth-child(7n + 4) { height: 26px; }
+.ember-bars i:nth-child(7n + 5) { height: 16px; } .ember-bars i:nth-child(7n + 6) { height: 30px; }
+.ember-bars i:nth-child(7n) { height: 20px; }
+.ember-step { display: grid; grid-template-columns: 32px 1fr; gap: 8px; padding: 12px 0; }
+.ember-step > span:first-child { font: 700 12px var(--ember-mono); color: var(--primary); padding-top: 3px; }
+.ember-tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center; border-top: 1px solid var(--border); background: var(--background);
+  padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); min-height: 76px;
+}
+.ember-tabs [data-slot="button"][data-variant] { display: flex; flex-direction: column; font-size: 13px; font-weight: 400; gap: 4px; color: var(--muted-foreground); padding: 4px 0; min-height: 52px; }
+.ember-tabs [data-slot="button"] svg { width: 22px; height: 22px; }
+.ember-tabs [data-slot="button"][aria-current="page"] { color: var(--primary); font-weight: 600; }
+.ember-tabs [data-slot="button"].ember-record { width: 60px; height: 60px; min-height: 60px; margin: -32px auto 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 14px rgb(167 22 8 / 0.3); }
+.ember-tabs [data-slot="button"].ember-record:hover { background: #ca0000; color: var(--primary-foreground); }
+.ember-tabs .ember-record svg { width: 26px; height: 26px; }
+.ember-dialog { max-height: 90dvh; overflow-y: auto; padding: 32px 24px; border-radius: 12px; box-shadow: none; background: var(--background); }
+.ember-app blockquote { font-size: 16px; line-height: 1.6; }
 .ember-globe { touch-action: pan-y; cursor: grab; }
 .ember-ocean { fill: var(--ember-water); stroke: var(--border); }
 .ember-land { fill: var(--ember-land); }
@@ -188,10 +258,15 @@
 .ember-pin { cursor: pointer; outline-offset: 4px; }
 .ember-pin-halo { fill: var(--primary); fill-opacity: 0.12; }
 .ember-pin-dot { fill: var(--primary); stroke: var(--background); stroke-width: 2; }
+@media (max-width: 639px) {
+  .ember-dialog { top: 0; left: 0; translate: none; transform: none; max-width: 100%; width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+}
 @media (max-width: 359px) {
   .ember-frame { padding-left: 20px; padding-right: 20px; }
   .ember-app h1, .ember-app [data-slot="dialog-title"] { font-size: 27px; }
-  .ember-scope [data-slot="button"] { font-size: 12px; padding-left: 4px; padding-right: 4px; }
+  .ember-pills { gap: 8px; }
+  .ember-app [data-slot="button"][data-variant="default"], .ember-app [data-slot="button"][data-variant="outline"] { padding-left: 12px; padding-right: 12px; font-size: 15px; }
+  .ember-tabs [data-slot="button"][data-variant] { font-size: 11px; }
 }
 @media (min-width: 768px) {
   .ember-frame { padding-top: 40px; }

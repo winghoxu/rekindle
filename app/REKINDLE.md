@@ -19,7 +19,13 @@ artwork components in file `6jy0mqTrpI3dMA0h1hyL8g`.
 
 Current isolated preview: https://rekindle-design-preview.xujohn01.workers.dev
 
-Merge One and Caveat fonts are self-hosted under their included OFL licenses.
+Fonts follow the Figma phone design by role: Merge One for red headings, Inter for
+body text, Intel One Mono for small capital labels, and Caveat only for words quoted
+from a cook. All four are self-hosted under their included OFL licenses. Inter 4.1
+(`InterVariable.woff2`, `inter-LICENSE.txt`) comes from
+https://github.com/rsms/inter/releases/tag/v4.1. The welcome screen's
+`right-plate.png` is the Figma node `28:631` in file `6jy0mqTrpI3dMA0h1hyL8g`,
+exported at 3x.
 
 The visual polish follows [Unslop by Damir Sokolovsky](https://github.com/heydamir/unslop),
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -32,7 +38,10 @@ on the plate. The original exported assets are kept beside them.
 
 ## Phone discovery
 
-Welcome opens a globe or the family album. Globe and list use the same search,
+Welcome opens the family album ("Start your personal journey") or the globe.
+The five-tab bar opens Globe, Family, Memories (the list) and Me, and its centre
+microphone starts a voice memory; "Write the story instead" opens text capture.
+Me shows only what is saved on this device. A memory opens as a full screen. Globe and list use the same search,
 collection and selected place. Opening a memory keeps that context; Back restores
 it. The screen Back button keeps a local view history. Globe rotation also stays
 when changing views. Drag horizontally or use the labelled arrow buttons. Vertical
@@ -43,11 +52,12 @@ records only. Drafts have no map coordinates and remain in the family list, even
 if their typed place matches a sample location. No geocoding or sharing occurs.
 The map uses a local resource and offers the list if it cannot load.
 
-Album filters are staged: Show memories applies them, Close or Escape cancels,
+Album filters are staged: the Person, Year and Dish pills open them at that group,
+Show N memories applies them, Close or Escape cancels,
 and Clear filters clears pending choices. Search remains unchanged. Draft fields,
 validation and the `rekindle-memory-drafts-v1` storage key are retained.
 
-Intel One Mono 1.5.0 regular and bold are self-hosted with the SIL Open Font
+Intel One Mono 1.5.0 regular and bold (labels) are self-hosted with the SIL Open Font
 License in `public/rekindle/intel-one-mono-LICENSE.txt`. Source:
 https://github.com/intel/intel-one-mono/releases/tag/V1.5.0.
 The scoped Ember styles also apply to its dialogs and do not change the workspace.
@@ -64,7 +74,7 @@ motion, map resource failure, and draft storage on that preview origin.
 
 ## Combined preview capture
 
-The approved mono preview now also includes story-first writing and voice capture.
+The preview also includes story-first writing and voice capture.
 Only the story is required for text. Titles are suggested; dates and other details
 remain optional. Local memories can be edited. Unknown dates use an Undated group.
 Returning visitors open the album. The browser Back button restores prior routes;
