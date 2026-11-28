@@ -35,7 +35,7 @@ export function Draft({ value, onChange, memories, onSave, onClose, onCloseAutoF
       ...(key === 'story' && !value.customTitle ? { title: suggestedTitle(text) } : {}) })
   }
   return <DialogContent showCloseButton={false} className="ember-app ember-dialog" onCloseAutoFocus={onCloseAutoFocus}>
-    <div className="flex justify-end"><Button variant="ghost" className="min-h-11" onClick={onClose}>{value.original ? 'Cancel' : 'Close'}</Button></div>
+    <div className="sticky top-0 z-10 flex justify-end bg-background"><Button variant="ghost" className="min-h-11" onClick={onClose}>{value.original ? 'Cancel' : 'Close'}</Button></div>
     <DialogHeader><DialogTitle>{value.original ? 'Edit memory' : 'Keep a memory.'}</DialogTitle>
       <DialogDescription>Saved on this device only. Start with the words you want to keep.</DialogDescription></DialogHeader>
     {onVoice && <Button variant="outline" onClick={onVoice}>Record or upload a voice</Button>}

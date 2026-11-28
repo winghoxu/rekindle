@@ -259,10 +259,19 @@
 .ember-pin-halo { fill: var(--primary); fill-opacity: 0.12; }
 .ember-pin-dot { fill: var(--primary); stroke: var(--background); stroke-width: 2; }
 @media (max-width: 639px) {
-  .ember-dialog { top: 0; left: 0; translate: none; transform: none; max-width: 100%; width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .ember-app.ember-dialog {
+    /* Tailwind centers with individual translate; keep the reset through minification. */
+    inset: 0; translate: none !important; transform: none; max-width: 100%; width: 100%; height: 100dvh; max-height: 100dvh;
+    padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    border: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .ember-app.ember-dialog > [data-slot="dialog-close"] {
+    position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  }
 }
 @media (max-width: 359px) {
   .ember-frame { padding-left: 20px; padding-right: 20px; }
+  .ember-plates { margin-left: -20px; margin-right: -20px; }
   .ember-app h1, .ember-app [data-slot="dialog-title"] { font-size: 27px; }
   .ember-pills { gap: 8px; }
   .ember-app [data-slot="button"][data-variant="default"], .ember-app [data-slot="button"][data-variant="outline"] { padding-left: 12px; padding-right: 12px; font-size: 15px; }

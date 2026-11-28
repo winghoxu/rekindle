@@ -75,11 +75,15 @@ The phone filter screen SHALL keep pending choices separate from applied filters
 - **THEN** all filter choices reset and the current search determines the result set
 
 ### Requirement: Accessible phone discovery
-The site SHALL provide working bottom navigation, keyboard alternatives to globe gestures, readable empty states and layouts without horizontal overflow at phone widths from 320 pixels.
+The site SHALL provide working bottom navigation, keyboard alternatives to globe gestures, readable empty states and layouts without horizontal overflow at phone widths from 320 pixels. Screens and dialogs SHALL fit the available viewport, keep their content reachable by scrolling, and keep important controls clear of the browser and bottom-navigation safe areas.
 
 #### Scenario: Small phone and keyboard
 - **WHEN** the visitor uses a 320-pixel viewport, keyboard navigation or reduced motion
 - **THEN** controls remain usable, content stays clear of the tab bar, and globe rotation has a non-drag alternative without automatic motion
+
+#### Scenario: Open a phone dialog
+- **WHEN** the visitor opens capture, edit, or filters at 320-pixel or 390-pixel viewport width
+- **THEN** the dialog fits the viewport without clipping horizontally, its content can scroll, and its close and submit actions remain reachable
 
 #### Scenario: No search results
 - **WHEN** globe or list search matches no memories

@@ -172,6 +172,15 @@ it('opens filters at the chosen group, counts years, and labels recipes without 
   expect(screen.getAllByText('Read the recipe')).toHaveLength(6)
   expect(screen.queryByText(/^Listen ·/)).toBeNull()
 })
+it('returns keyboard focus to the edit control when its dialog closes', async () => {
+  album()
+  draft(); save()
+  const edit = screen.getByRole('button', { name: 'Edit memory' })
+  fireEvent.click(edit)
+  expect(screen.getByRole('dialog', { name: 'Edit memory' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  await vi.waitFor(() => expect(document.activeElement).toBe(edit))
+})
 it('opens a full-screen memory and returns to the same album filters', () => {
   album()
   fireEvent.change(screen.getByLabelText('Search memories'), { target: { value: 'eggs' } })
@@ -188,6 +197,18 @@ it('opens a full-screen memory and returns to the same album filters', () => {
   expect(screen.queryByRole('article')).toBeNull()
   expect((screen.getByLabelText('Search memories') as HTMLInputElement).value).toBe('eggs')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: /Sunday tomato eggs/ }))
+})
+it('scrolls recipe steps into view after starting to cook a memory', () => {
+  let frame: FrameRequestCallback | undefined
+  vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(callback => { frame = callback; return 1 })
+  const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+  album()
+  fireEvent.click(screen.getByRole('button', { name: /New Year at home/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cook this memory' }))
+  expect(frame).toBeDefined()
+  expect(scrollIntoView).not.toHaveBeenCalled()
+  frame!(0)
+  expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
 })
 it('opens a sparse local memory with fallbacks and ignores other keys', () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...samples[0], id: 'sparse', title: 'Sparse', person: '', place: '', date: '', dish: '', recipe: ['Boil'], local: true }]))
