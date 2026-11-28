@@ -36,7 +36,7 @@ export function Draft({ value, onChange, memories, onSave, onClose, onCloseAutoF
   }
   return <DialogContent showCloseButton={false} className="ember-app ember-dialog" onCloseAutoFocus={onCloseAutoFocus}>
     <div className="flex justify-end"><Button variant="ghost" className="min-h-11" onClick={onClose}>{value.original ? 'Cancel' : 'Close'}</Button></div>
-    <DialogHeader><DialogTitle className="font-bold text-3xl text-primary">{value.original ? 'Edit memory' : 'Keep a memory.'}</DialogTitle>
+    <DialogHeader><DialogTitle>{value.original ? 'Edit memory' : 'Keep a memory.'}</DialogTitle>
       <DialogDescription>Saved on this device only. Start with the words you want to keep.</DialogDescription></DialogHeader>
     {onVoice && <Button variant="outline" onClick={onVoice}>Record or upload a voice</Button>}
     <form className="grid gap-6" noValidate onSubmit={async event => {

@@ -1,10 +1,14 @@
 import { useRef, useState, type MouseEvent } from 'react'
-import { ArrowLeft, ArrowRight, Globe2, Plus, Users } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Album } from './Album'
+import type { FilterGroup } from './format'
 import { Dialog } from '@/components/ui/dialog'
 import { VoiceDraft } from './VoiceDraft'
-import { MemoryDetail } from './MemoryDetail'
+import { MemoryScreen } from './MemoryScreen'
+import { EmberTabs } from './EmberTabs'
+import { Welcome } from './Welcome'
+import { MeView } from './MeView'
 import { voiceStore } from './voice-store'
 import { useMemories, saveVoiceEdit } from './useMemories'
 import { emptyCapture, editCapture, type Capture } from './capture'
@@ -20,9 +24,11 @@ function captureState(destination: Destination, selected: Memory | null, editing
   const activeCapture = destination.capture === 'edit' ? editing ?? (selected?.local ? editCapture(selected) : emptyCapture) : capture
   return { adding, activeCapture }
 }
+const focusable = (target: HTMLElement | null) => target?.isConnected && !target.closest('[hidden]') ? target : null
 
 export function App() {
-  const opener = useRef<HTMLButtonElement | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  const memoryOpener = useRef<HTMLElement | null>(null)
   const { destination, navigate: go, close } = useDestination()
   const view = destination.view
   const history = useRef<(typeof view)[]>(view === 'welcome' ? [] : ['welcome'])
@@ -40,38 +46,31 @@ export function App() {
   const [filters, setFilters] = useState(emptyFilters)
   const [discovery, setDiscovery] = useState(initialDiscovery)
   const [longitude, setLongitude] = useState(100)
-  const [filtering, setFiltering] = useState(false)
-  const restoreFocus = (event: Event) => { event.preventDefault(); opener.current?.focus() }
+  const [filterGroup, setFilterGroup] = useState<FilterGroup | null>(null)
+  const restoreFocus = (event: Event) => { event.preventDefault(); focusable(opener.current)?.focus() }
   const showSaved = (id: string) => { setSuccess(id); setVoiceVersion(value => value + 1); go({ view, memory: id }, true) }
-  const openMemory = (memory: Memory, event: MouseEvent<HTMLButtonElement>) => { opener.current = event.currentTarget; setSuccess(''); go({ view, memory: memory.id }) }
+  const openMemory = (memory: Memory, event: MouseEvent<HTMLButtonElement>) => { memoryOpener.current = event.currentTarget; setSuccess(''); go({ view, memory: memory.id }) }
+  const remember = (event: MouseEvent<HTMLElement>) => { opener.current = event.currentTarget }
   return <div className="ember-app ember-frame space-y-8">
-    <header className="flex flex-wrap items-center justify-between gap-2">
-      <button onClick={() => navigate('welcome')} aria-label="Ember home" className="min-h-12 text-2xl font-bold text-primary">Ember</button>
-      <span className="text-xs text-muted-foreground">Sample collection</span>
-    </header>
-    {view === 'welcome' ? <section className="ember-welcome space-y-6">
-      <p className="text-xs text-muted-foreground">Memories that don’t go cold</p>
-      <h1>Keep their <br />stories close.</h1>
-      <p>Recipes, people and the places we call home.</p>
-      <img src="/rekindle/dumplings-plated.png" alt="Dumplings on the red illustrated plate" width="1254" height="1254" className="mx-auto aspect-square w-full max-w-96 object-contain" />
-      <Button className="w-full" onClick={() => navigate('globe')}>Explore the globe<ArrowRight /></Button>
-      <Button variant="link" className="px-0" onClick={() => navigate('album')}>Open the family album</Button>
-      <p className="text-xs text-muted-foreground">Sample stories. Your drafts stay on this device.</p>
-    </section> : <>
-      <Button variant="link" className="px-0" onClick={() => go({ view: history.current.pop() ?? 'welcome' })}><ArrowLeft />Back</Button>
-      {view === 'album' ? <Album memories={memories} filters={filters} setFilters={setFilters} openMemory={openMemory} openFilters={event => { opener.current = event.currentTarget; setFiltering(true) }} /> : <DiscoveryView memories={memories} state={discovery} onChange={setDiscovery} list={view === 'list'} onSwitch={() => navigate(view === 'globe' ? 'list' : 'globe')} onOpen={openMemory} longitude={longitude} onRotate={setLongitude} />}
-      <nav aria-label="Ember navigation" className="ember-tabs">
-        <Button variant="ghost" aria-current={view === 'globe' || view === 'list' ? 'page' : undefined} onClick={() => navigate('globe')}><Globe2 />Globe</Button>
-        <Button variant="ghost" aria-current={view === 'album' ? 'page' : undefined} onClick={() => navigate('album')}><Users />Family</Button>
-        <Button variant="ghost" onClick={event => { opener.current = event.currentTarget; go({ view, capture: 'new' }) }}><Plus />Add a memory</Button>
-      </nav>
-    </>}
+    <div hidden={!!selected} className="space-y-6">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button onClick={() => navigate('welcome')} aria-label="Ember home" className="ember-brand flex min-h-12 items-center gap-2">Ember<img src="/rekindle/sun.png" alt="" width="120" height="107" className="w-10" /></button>
+        {view === 'globe' && <span className="text-sm text-muted-foreground">Your family archive</span>}
+        {view !== 'welcome' && <Button variant="link" className="ml-auto px-0" onClick={() => go({ view: history.current.pop() ?? 'welcome' })}><ArrowLeft />Back</Button>}
+      </header>
+      {view === 'welcome' ? <Welcome onAlbum={() => navigate('album')} onGlobe={() => navigate('globe')} /> : <>
+        {view === 'album' && <Album memories={memories} filters={filters} setFilters={setFilters} openMemory={openMemory} openFilters={(group, event) => { remember(event); setFilterGroup(group) }} />}
+        {(view === 'globe' || view === 'list') && <DiscoveryView memories={memories} state={discovery} onChange={setDiscovery} list={view === 'list'} onSwitch={() => navigate(view === 'globe' ? 'list' : 'globe')} onOpen={openMemory} longitude={longitude} onRotate={setLongitude} />}
+        {view === 'me' && <MeView memories={memories} voices={voices} onAlbum={() => navigate('album')} />}
+        <EmberTabs view={view} onNavigate={navigate} onRecord={event => { remember(event); go({ view, capture: 'voice' }) }} />
+      </>}
+    </div>
+    {selected && <MemoryScreen key={selected.id} selected={selected} voice={voice} success={success} album={view === 'album'} active={!adding && destination.capture !== 'voice'} close={close}
+      returnFocus={() => focusable(memoryOpener.current)?.focus()}
+      onEdit={event => { remember(event); if (!editing) setEditing(editCapture(selected)); go({ ...destination, capture: 'edit' }) }} />}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <Dialog open={selected !== null && !adding} onOpenChange={close}>
-      {selected && <MemoryDetail selected={selected} voice={voice} success={success} album={view === 'album'} close={close} restoreFocus={restoreFocus}
-        onEdit={() => { if (!editing) setEditing(editCapture(selected)); go({ ...destination, capture: 'edit' }) }} />}
-    </Dialog>
-    <Dialog open={filtering} onOpenChange={setFiltering}>{filtering && <AlbumFilters filters={filters} memories={memories} onApply={value => { setFilters(value); setFiltering(false) }} onCloseAutoFocus={restoreFocus} />}</Dialog>
+    <Dialog open={!!filterGroup} onOpenChange={() => setFilterGroup(null)}>{filterGroup && <AlbumFilters filters={filters} memories={memories} group={filterGroup}
+      onApply={value => { setFilters(value); setFilterGroup(null) }} onCloseAutoFocus={restoreFocus} />}</Dialog>
     <Dialog open={adding} onOpenChange={close}>{adding && <Draft value={activeCapture}
       onChange={destination.capture === 'edit' ? setEditing : setCapture} memories={memories} onClose={close}
       onVoice={destination.capture === 'new' ? () => go({ view, capture: 'voice' }) : undefined}
@@ -83,6 +82,7 @@ export function App() {
         go({ view, memory: memory.id }, true)
       }} />}</Dialog>
     <Dialog open={destination.capture === 'voice'} onOpenChange={close}><VoiceDraft key={voiceVersion} onCloseAutoFocus={restoreFocus}
+      onWrite={() => go({ view, capture: 'new' }, true)}
       onSave={(saved, id) => { setDrafts(saved); showSaved(id) }}
       onVoiceSave={(saved, id) => { setVoices(saved); showSaved(id) }} /></Dialog>
   </div>

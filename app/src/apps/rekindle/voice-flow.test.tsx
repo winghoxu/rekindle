@@ -9,7 +9,7 @@ vi.mock('./voice-store', () => ({ voiceStore: store.read }))
 vi.mock('./Recorder', () => ({ Recorder: ({ onRecording, onActive }: { onRecording: (value: object) => void; onActive: (active: boolean) => void }) => <>
   <button type="button" onClick={() => onRecording({ blob: new Blob(['sound'], { type: 'audio/mp4' }), duration: 4 })}>Capture fixture</button>
   <button type="button" onClick={() => onActive(true)}>Busy capture</button></> }))
-const memory: VoiceMemory = { ...samples[0]!, id: 'voice', title: 'A voice memory', local: true, audio: new Blob(['voice'], { type: 'audio/mp4' }), translation: 'Remember this.', revision: 1, translatedRevision: 1 }
+const memory: VoiceMemory = { ...samples[0]!, id: 'voice', title: 'A voice memory', local: true, audio: new Blob(['voice'], { type: 'audio/mp4' }), duration: 41, translation: 'Remember this.', revision: 1, translatedRevision: 1 }
 beforeEach(() => {
   localStorage.clear(); window.history.replaceState(null, '', '/'); store.read.mockReset().mockResolvedValue([])
   vi.stubGlobal('indexedDB', {})
@@ -17,16 +17,21 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 async function album() {
-  window.history.replaceState(null, '', '/?view=welcome'); render(<App />); fireEvent.click(screen.getByRole('button', { name: 'Open the family album' })); await act(async () => {})
+  window.history.replaceState(null, '', '/?view=welcome'); render(<App />); fireEvent.click(screen.getByRole('button', { name: 'Start your personal journey' })); await act(async () => {})
 }
-function add() { fireEvent.click(screen.getByRole('button', { name: 'Add a memory' })); fireEvent.click(screen.getByRole('button', { name: 'Record or upload a voice' })) }
+function add() { fireEvent.click(screen.getByRole('button', { name: 'Record a memory' })) }
 function field(name: string, value: string) { fireEvent.change(screen.getByLabelText(name), { target: { value } }) }
 function metadata() { field('Memory title', 'A voice memory'); field('Person', 'Mum'); field('Dish', 'Rice') }
 function save() { fireEvent.submit(screen.getByLabelText('Memory title').closest('form')!) }
 it('loads a saved voice and translation, keeps stale output labelled and handles read failure', async () => {
-  store.read.mockResolvedValue([{ ...memory, translatedRevision: 0 }]); await album()
+  store.read.mockResolvedValue([{ ...memory, translatedRevision: 0 }, { ...memory, id: 'untimed', title: 'Untimed voice', duration: undefined }]); await album()
+  expect(screen.getAllByText(/^Listen ·/).map(item => item.textContent)).toEqual(['Listen · 0:41', 'Listen · 0:00'])
+  fireEvent.click(screen.getByRole('button', { name: 'Me' }))
+  expect(screen.getByText('With a voice recording').nextElementSibling?.textContent).toBe('2')
+  fireEvent.click(screen.getByRole('button', { name: 'Family' }))
   fireEvent.click(screen.getByRole('button', { name: /A voice memory/ }))
   expect(screen.getByLabelText('Original voice recording')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Play recording' })).toBeTruthy()
   expect(screen.getByText('Remember this.')).toBeTruthy()
   expect(screen.getByText(/earlier version/)).toBeTruthy()
   cleanup(); store.read.mockRejectedValue(new Error('blocked')); await album()
@@ -37,7 +42,7 @@ it('saves original-only audio atomically and reopens it without invented words',
   store.read.mockImplementation(async (record: VoiceMemory) => [record])
   await act(async () => save())
   expect(store.read).toHaveBeenLastCalledWith(expect.objectContaining({ story: '', audio: expect.any(Blob), translation: '' }))
-  expect(screen.getByRole('dialog').textContent).toContain('A voice memory')
+  expect(screen.getByRole('article').textContent).toContain('A voice memory')
   expect(screen.getByLabelText('Original voice recording')).toBeTruthy()
 })
 it('transcribes then translates reviewed words, allows a new take and cancels processing', async () => {
@@ -73,7 +78,7 @@ it('retains audio and text on quota failure, offers copy fallback, and prevents 
 })
 it('saves translated typed words without audio and shows current English', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ text: 'Hello', revision: 1 })))
-  await album(); add(); fireEvent.click(screen.getByRole('button', { name: 'Write the story instead' })); metadata(); field('Your story', '你好')
+  await album(); add(); metadata(); field('Your story', '你好')
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Translate to English' })))
   store.read.mockImplementation(async (record: VoiceMemory) => [record]); await act(async () => save())
   expect(screen.getByText('Hello')).toBeTruthy(); expect(screen.queryByLabelText('Original voice recording')).toBeNull()
@@ -119,23 +124,23 @@ it('allows story-only saving from voice review, suggests its title, and retains 
   const fail = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
   save(); expect(screen.getByRole('alert').textContent).toContain('could not save your draft')
   fail.mockRestore(); save()
-  expect(screen.getByRole('dialog').textContent).toContain('Saved on this device')
-  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(screen.getByRole('article').textContent).toContain('Saved on this device')
+  fireEvent.keyDown(screen.getByRole('article'), { key: 'Escape' })
   expect(screen.getByRole('button', { name: /A written voice story/ })).toBeTruthy()
   add(); field('Your story', 'Another written story'); save()
-  expect(screen.getByRole('dialog').textContent).toContain('Another written story')
+  expect(screen.getByRole('article').textContent).toContain('Another written story')
 })
 it('provides an honest title for audio with no transcript and can edit its optional details', async () => {
   await album(); add(); fireEvent.click(screen.getByRole('button', { name: 'Capture fixture' }))
   store.read.mockImplementation(async (record: VoiceMemory) => [record]); await act(async () => save())
-  expect(screen.getByRole('dialog').textContent).toContain('Saved on this device')
+  expect(screen.getByRole('article').textContent).toContain('Saved on this device')
   expect(screen.getByLabelText('Original voice recording')).toBeTruthy()
   expect(new URLSearchParams(window.location.search).get('capture')).toBeNull()
-  expect(screen.getByRole('dialog').querySelector('blockquote')).toBeNull()
+  expect(screen.getByRole('article').querySelector('blockquote')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Edit memory' }))
   field('When did it happen?', '2000-02-03')
   await act(async () => fireEvent.submit(screen.getByLabelText('Your story').closest('form')!))
-  expect(screen.getByRole('dialog').textContent).toContain('2000-02-03')
+  expect(screen.getByRole('article').textContent).toContain('2000-02-03')
   expect(screen.getByLabelText('Original voice recording')).toBeTruthy()
 })
 it('recovers a conflicting voice edit only after an explicit latest-version request', async () => {

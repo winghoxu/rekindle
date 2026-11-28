@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { discover, initialDiscovery, locationOf } from './discovery'
@@ -11,6 +11,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const pick = (group: string, value: string) => fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('button', { name: value }))
 const search = (value: string) => fireEvent.change(screen.getByLabelText('Search memories'), { target: { value } })
 it('uses the same IDs for place and list and excludes unlocated drafts from Explore', () => {
   const local = { ...samples[0]!, id: 'draft', local: true, explore: true }
@@ -24,7 +25,7 @@ it('uses the same IDs for place and list and excludes unlocated drafts from Expl
   expect(discover(samples, { ...initialDiscovery, place: 'guangzhou', query: 'London' }).place).toBe('')
 })
 it('keeps search, selected place and collection through list, detail and return', async () => {
-  render(<App />); click('Explore the globe')
+  render(<App />); click('Explore the memory globe')
   await screen.findByRole('button', { name: 'Select Guangzhou' })
   click('Explore'); search('dumplings'); click('Select Guangzhou'); click('List view')
   expect(screen.getByRole('status').textContent).toBe('3 memories')
@@ -33,7 +34,7 @@ it('keeps search, selected place and collection through list, detail and return'
   expect((screen.getByLabelText('Search memories') as HTMLInputElement).value).toBe('dumplings')
   expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByText('Guangzhou')).toBeTruthy()
-  click('Globe view'); click('Show all places'); click('Your family'); search('absent meal')
+  click('Back to globe'); click('Show all places'); click('Your family'); search('absent meal')
   expect(screen.getByText('No memories found')).toBeTruthy()
   click('Clear search and filters')
   expect(screen.queryByText('No memories found')).toBeNull()
@@ -41,7 +42,7 @@ it('keeps search, selected place and collection through list, detail and return'
 it('offers a list on map failure and keeps local drafts in the family list', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
   localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...samples[0], id: 'local', title: 'Only on this device', local: true }]))
-  render(<App />); click('Explore the globe')
+  render(<App />); click('Explore the memory globe')
   await screen.findByText('Open the list instead')
   click('Open list view')
   expect(screen.getByRole('button', { name: /Only on this device/ })).toBeTruthy()
@@ -49,23 +50,23 @@ it('offers a list on map failure and keeps local drafts in the family list', asy
   expect(screen.queryByRole('button', { name: /Only on this device/ })).toBeNull()
 })
 it('cancels pending filters, restores focus, and clears choices without clearing search', async () => {
-  render(<App />); click('Open the family album'); search('dumplings')
-  const trigger = screen.getByRole('button', { name: 'Filters' })
+  render(<App />); click('Start your personal journey'); search('dumplings')
+  const trigger = screen.getByRole('button', { name: 'Person' })
   fireEvent.click(trigger)
-  fireEvent.change(screen.getByLabelText('person'), { target: { value: 'Dad' } })
+  pick('Person', 'Dad')
   click('Close')
   await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
   expect(screen.getByRole('status').textContent).toBe('4 memories · Newest first')
-  click('Filters'); fireEvent.change(screen.getByLabelText('person'), { target: { value: 'Mei' } }); click('Show memories')
+  click('Person'); pick('Person', 'Mei'); click('Show 3 memories')
   expect(screen.getByRole('status').textContent).toBe('3 memories · Newest first')
-  click('Filters'); click('Clear filters'); fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  click('Person'); click('Clear filters'); fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
   expect(screen.getByRole('status').textContent).toBe('3 memories · Newest first')
-  click('Filters'); click('Clear filters'); click('Show memories')
+  click('Person'); click('Clear filters'); click('Show 4 memories')
   expect(screen.getByRole('status').textContent).toBe('4 memories · Newest first')
   expect((screen.getByLabelText('Search memories') as HTMLInputElement).value).toBe('dumplings')
 })
 it('rotates with buttons, hides far-side pins, and distinguishes dragging from a tap', async () => {
-  render(<App />); click('Explore the globe')
+  render(<App />); click('Explore the memory globe')
   await screen.findByRole('button', { name: 'Select Guangzhou' })
   const globe = screen.getByLabelText('Rotate the globe with a horizontal drag or the buttons below')
   fireEvent.pointerDown(globe, { clientX: 200, clientY: 100, pointerId: 1 })
@@ -77,7 +78,7 @@ it('rotates with buttons, hides far-side pins, and distinguishes dragging from a
   expect(screen.getByRole('status').textContent).toBe('6 memories')
 })
 it('returns through screen history and uses place and keyboard controls', async () => {
-  render(<App />); click('Explore the globe')
+  render(<App />); click('Explore the memory globe')
   await screen.findByRole('button', { name: 'Select Guangzhou' })
   const pin = screen.getByRole('button', { name: 'Select Guangzhou' })
   fireEvent.keyDown(pin, { key: 'Tab' }); fireEvent.keyDown(pin, { key: 'Enter' }); fireEvent.keyDown(pin, { key: ' ' })
@@ -89,9 +90,23 @@ it('returns through screen history and uses place and keyboard controls', async 
 })
 
 it('opens unlocated drafts even when a map place is selected', async () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...samples[0], id: 'local', title: 'Unplaced story', local: true }]))
-  render(<App />); click('Explore the globe')
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...samples[0], id: 'local', title: 'Unplaced story', date: '', local: true }]))
+  render(<App />); click('Explore the memory globe')
   await screen.findByRole('button', { name: 'Select Guangzhou' })
+  expect(screen.getByRole('button', { name: /Unplaced story.*Local draft.*Open memory/ })).toBeTruthy()
   click('Select Guangzhou'); click('1 without a map location · Open list')
-  expect(screen.getByRole('button', { name: /Unplaced story/ })).toBeTruthy()
+  expect(screen.getByRole('button', { name: /Unplaced story/ }).textContent).toContain('Date not added')
+})
+
+it('opens a memory from the globe card and Back restores place, collection and view', async () => {
+  render(<App />); click('Explore the memory globe')
+  await screen.findByRole('button', { name: 'Select Guangzhou' })
+  click('Explore'); click('Select Guangzhou')
+  expect(screen.getByText('Guangzhou · 3 memories')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /New Year at home.*Open memory/ }))
+  expect(screen.getByRole('article', { name: 'New Year at home' }).textContent).toContain('Leave room for one more.')
+  click('Back to memories')
+  expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByRole('button', { name: 'Select Guangzhou' }).getAttribute('aria-pressed')).toBe('true')
+  expect(new URLSearchParams(window.location.search).get('view')).toBe('globe')
 })

@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 
 const VISITED = 'rekindle-album-visited-v1'
-type View = 'welcome' | 'album' | 'globe' | 'list'
+const VIEWS = ['welcome', 'album', 'globe', 'list', 'me'] as const
+export type View = typeof VIEWS[number]
 export type Destination = { view: View; memory?: string; capture?: 'new' | 'edit' | 'voice' }
 function readDestination(): Destination {
   const params = new URLSearchParams(window.location.search)
   const requested = params.get('view')
   let visited = false
   try { visited = localStorage.getItem(VISITED) === 'yes' } catch { /* Entry still works without storage. */ }
-  const view = requested === 'welcome' || requested === 'album' || requested === 'globe' || requested === 'list' ? requested : visited ? 'album' : 'welcome'
+  const view = VIEWS.find(item => item === requested) ?? (visited ? 'album' : 'welcome')
   const capture = params.get('capture')
   const memory = params.get('memory') ?? undefined
   return { view: memory || capture ? (view === 'welcome' ? 'album' : view) : view, memory,

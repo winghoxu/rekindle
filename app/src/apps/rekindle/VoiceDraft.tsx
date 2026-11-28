@@ -13,7 +13,10 @@ import type { Recording } from './audio'
 import { suggestedTitle } from './capture'
 import { STORAGE_KEY, memorySchema, type Memory } from './memories'
 
-export function VoiceDraft({ onSave, onVoiceSave, onCloseAutoFocus }: { onSave: (drafts: Memory[], id: string) => void; onVoiceSave: (drafts: VoiceMemory[], id: string) => void; onCloseAutoFocus: ComponentProps<typeof DialogContent>['onCloseAutoFocus'] }) {
+export function VoiceDraft({ onSave, onVoiceSave, onWrite, onCloseAutoFocus }: {
+  onSave: (drafts: Memory[], id: string) => void; onVoiceSave: (drafts: VoiceMemory[], id: string) => void; onWrite: () => void
+  onCloseAutoFocus: ComponentProps<typeof DialogContent>['onCloseAutoFocus']
+}) {
   const words = useProcessing()
   const [recording, setRecording] = useState<Recording>()
   const [active, setActive] = useState(false)
@@ -22,9 +25,9 @@ export function VoiceDraft({ onSave, onVoiceSave, onCloseAutoFocus }: { onSave: 
   const [details, setDetails] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   return <DialogContent className="ember-app ember-dialog" onCloseAutoFocus={onCloseAutoFocus}>
-    <DialogHeader><DialogTitle className="font-bold pr-6 text-3xl text-primary">A story worth keeping.</DialogTitle>
+    <DialogHeader className="gap-3"><p className="ember-label">{mode === 'record' ? 'New memory' : 'Review · 2 of 3'}</p>
+      <DialogTitle className="pr-6">{mode === 'record' ? 'Keep their voice.' : 'A recipe, in their words.'}</DialogTitle>
       <DialogDescription>Their voice, your words, a place at the table. Saved only on this device; no sync or backup.</DialogDescription></DialogHeader>
-    <ol aria-label="Memory steps" className="flex justify-between border-b pb-4 text-xs text-muted-foreground"><li aria-current={mode === 'record' ? 'step' : undefined}>01 · Record</li><li aria-current={mode === 'review' ? 'step' : undefined}>02 · Review</li><li>03 · Keep</li></ol>
     <form className="grid gap-8" onChange={event => { const form = new FormData(event.currentTarget); setDetails(Object.fromEntries(['title', 'person', 'date', 'dish', 'place', 'recipe'].map(key => [key, String(form.get(key))]))) }} onSubmit={async event => {
       event.preventDefault()
       if (active || words.busy || saving) return
@@ -55,14 +58,18 @@ export function VoiceDraft({ onSave, onVoiceSave, onCloseAutoFocus }: { onSave: 
       catch { setError('This browser could not save your draft. Keep this form open and copy your words before you leave.'); return }
       onSave(saved, memory.id)
     }}>
-      {mode === 'record' && <><Recorder onActive={setActive} onRecording={value => { setRecording(value); words.reset(); setMode('review') }} />
-        <Button type="button" variant="ghost" disabled={active} className="min-h-11" onClick={() => setMode('review')}>Write the story instead</Button></>}
-      {recording && <section className="grid gap-3"><h3 className="font-bold text-2xl">Listen once more.</h3><AudioPlayback blob={recording.blob} />
+      {mode === 'record' && <>
+        <img src="/rekindle/home.png" alt="A hand-drawn house" width="100" height="162" className="ember-art w-20" />
+        <p className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Speaking in</span><span className="font-semibold text-primary">Cantonese</span></p>
+        <Recorder onActive={setActive} onRecording={value => { setRecording(value); words.reset(); setMode('review') }} />
+        <p className="ember-cook">What did your family cook together?</p>
+        <Button type="button" variant="outline" disabled={active} className="ember-start" onClick={onWrite}>Write the story instead</Button></>}
+      {recording && <section className="ember-card grid gap-3"><h3>Listen once more.</h3><AudioPlayback blob={recording.blob} duration={recording.duration} />
         <p className="text-xs leading-relaxed text-muted-foreground">Your recording is sent to Cloudflare to turn it into text. Saved memories stay on this device.</p>
-        <Button type="button" className="min-h-11 rounded-full" variant={words.story ? 'outline' : 'default'} disabled={active || !!words.busy} onClick={() => void words.process('transcribe', recording)}>Turn into text</Button>
+        <Button type="button" variant={words.story ? 'outline' : 'default'} disabled={active || !!words.busy} onClick={() => void words.process('transcribe', recording)}>Turn into text</Button>
         <Button type="button" variant="ghost" disabled={active || !!words.busy} onClick={() => setMode('record')}>Record another take</Button></section>}
       <TranscriptReview words={words} />
-      <div className="grid gap-4 border-t pt-6"><h3 className="font-bold text-2xl">Keep the little details.</h3>
+      <div className="grid gap-4 border-t pt-6"><h3>Keep the little details.</h3>
       <div className="grid gap-2"><Label htmlFor="draft-title">Memory title</Label><Input id="draft-title" name="title" defaultValue={details.title} maxLength={100} placeholder="Sunday in Grandma’s kitchen" /></div>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2"><Label htmlFor="draft-person">Person</Label><Input id="draft-person" name="person" defaultValue={details.person} maxLength={60} /></div>
@@ -74,13 +81,13 @@ export function VoiceDraft({ onSave, onVoiceSave, onCloseAutoFocus }: { onSave: 
       </div>
       <div className="grid gap-2"><Label htmlFor="draft-recipe">Recipe steps (optional, one per line)</Label><Textarea id="draft-recipe" name="recipe" defaultValue={details.recipe} maxLength={6000} /></div>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">Saved in this browser only. Clearing browser data removes memories. A different device or link has its own album.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Machine translation can be wrong. Check names and amounts with the speaker. Saved in this browser only. Clearing browser data removes memories. A different device or link has its own album.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {error && <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={async () => {
+      {error && <Button type="button" variant="outline" onClick={async () => {
         try { await navigator.clipboard.writeText(`${words.story}\n\n${words.translation}`); setError('Words copied. Keep the audio download too.') }
         catch { setError('Copy is unavailable. Select and copy the words in the story field.') }
       }}>Copy words</Button>}
-      <Button type="submit" disabled={active || !!words.busy || saving} variant={mode === 'record' || (recording && !words.story) ? 'outline' : 'default'} className="min-h-11 rounded-full">{saving ? 'Saving…' : 'Save on this device'}</Button>
+      <Button type="submit" disabled={active || !!words.busy || saving} variant={mode === 'record' || (recording && !words.story) ? 'outline' : 'default'} className="ember-start">{saving ? 'Saving…' : 'Save on this device'}</Button>
     </form>
   </DialogContent>
 }
