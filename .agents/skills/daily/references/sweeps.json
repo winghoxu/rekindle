@@ -1,0 +1,7 @@
+{
+  "$comment": "The daily's limits, and which watch event starts which background run; each chat's stop step judges its own stops. An install's own list adds event jobs; a timed job is an app schedule, and the daily's own are default schedules in schedules.json: wiki/development/daily.md#your-own-jobs.",
+  "journalDays": 14,
+  "runLogDays": 7,
+  "maxRuns": 3,
+  "events": {}
+}

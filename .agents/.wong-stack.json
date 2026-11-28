@@ -1,0 +1,36 @@
+{
+  "version": "62.2.1",
+  "commit": "7a10eb19ba25b63e6882fcc1f98d44d0b6534f8e",
+  "upstream": {
+    "repo": "https://github.com/matthewwong525/WongStack",
+    "clone": "/home/paseo/.cache/wong-stack/WongStack"
+  },
+  "components": {
+    "skills": [
+      "reply-link",
+      "page",
+      "improve-code",
+      "connect",
+      "lesson",
+      "ui",
+      "wong-sync",
+      "agent-browser",
+      "memory",
+      "daily",
+      "schedule",
+      "access",
+      "services",
+      "browser",
+      "hand-over",
+      "shop",
+      "explore",
+      "plan",
+      "apply",
+      "save",
+      "ship",
+      "verify",
+      "close"
+    ]
+  },
+  "installedAt": "2026-11-28"
+}
