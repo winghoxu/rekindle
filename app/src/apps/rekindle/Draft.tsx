@@ -1,0 +1,85 @@
+import { useState, type ComponentProps } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Recorder } from './Recorder'
+import { AudioPlayback } from './AudioPlayback'
+import { TranscriptReview } from './TranscriptReview'
+import { useProcessing } from './useProcessing'
+import { voiceStore, type VoiceMemory } from './voice-store'
+import type { Recording } from './audio'
+import { STORAGE_KEY, memorySchema, type Memory } from './memories'
+
+export function Draft({ onSave, onVoiceSave, onCloseAutoFocus }: { onSave: (drafts: Memory[]) => void; onVoiceSave: (drafts: VoiceMemory[]) => void; onCloseAutoFocus: ComponentProps<typeof DialogContent>['onCloseAutoFocus'] }) {
+  const words = useProcessing()
+  const [recording, setRecording] = useState<Recording>()
+  const [active, setActive] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [mode, setMode] = useState<'record' | 'review'>('record')
+  const [error, setError] = useState('')
+  const [today] = useState(() => new Date().toISOString().slice(0, 10))
+  return <DialogContent className="ember-app max-h-[90dvh] overflow-y-auto p-6" onCloseAutoFocus={onCloseAutoFocus}>
+    <DialogHeader><DialogTitle className="ember-display pr-6 text-3xl text-primary">A story worth keeping.</DialogTitle>
+      <DialogDescription>Their voice, your words, a place at the table. Saved only on this device; no sync or backup.</DialogDescription></DialogHeader>
+    <ol aria-label="Memory steps" className="flex justify-between border-b pb-4 text-xs text-muted-foreground"><li aria-current={mode === 'record' ? 'step' : undefined}>01 · Record</li><li aria-current={mode === 'review' ? 'step' : undefined}>02 · Review</li><li>03 · Keep</li></ol>
+    <form className="grid gap-8" onSubmit={async event => {
+      event.preventDefault()
+      if (active || words.busy || saving) return
+      const data = new FormData(event.currentTarget)
+      const value = (name: string) => String(data.get(name)).trim()
+      const memory: Memory = { id: crypto.randomUUID(), title: value('title'), person: value('person'),
+        date: value('date'), dish: value('dish'), place: value('place'), story: value('story'),
+        recipe: value('recipe').split('\n').filter(Boolean), local: true }
+      if (!memory.title || !memory.person || !memory.dish || (!memory.story && !recording)) {
+        setError('Add a title, person, dish and story before saving.'); return
+      }
+      if (recording || words.translation) {
+        setSaving(true)
+        try {
+          const saved = await voiceStore({ ...memory, audio: recording?.blob, mime: recording?.blob.type, duration: recording?.duration,
+            translation: words.translation, revision: words.revision, translatedRevision: words.translatedRevision })
+          onVoiceSave(saved)
+        } catch { setError('This browser could not save your memory. Keep this form open. Download the audio and copy your words before you leave.') }
+        finally { setSaving(false) }
+        return
+      }
+      let saved: Memory[]
+      try {
+        const latest = memorySchema.array().parse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'))
+        saved = [...latest, memory]
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+      }
+      catch { setError('This browser could not save your draft. Keep this form open and copy your words before you leave.'); return }
+      onSave(saved)
+    }}>
+      {mode === 'record' && <><Recorder onActive={setActive} onRecording={value => { setRecording(value); words.reset(); setMode('review') }} />
+        <Button type="button" variant="ghost" disabled={active} className="min-h-11" onClick={() => setMode('review')}>Write the story instead</Button></>}
+      {recording && <section className="grid gap-3"><h3 className="ember-display text-2xl">Listen once more.</h3><AudioPlayback blob={recording.blob} />
+        <p className="text-xs leading-relaxed text-muted-foreground">Your recording is sent to Cloudflare to turn it into text. Saved memories stay on this device.</p>
+        <Button type="button" className="min-h-11 rounded-full" variant={words.story ? 'outline' : 'default'} disabled={active || !!words.busy} onClick={() => void words.process('transcribe', recording)}>Turn into text</Button>
+        <Button type="button" variant="ghost" disabled={active || !!words.busy} onClick={() => setMode('record')}>Record another take</Button></section>}
+      <TranscriptReview words={words} />
+      <div className="grid gap-4 border-t pt-6"><h3 className="ember-display text-2xl">Keep the little details.</h3>
+      <div className="grid gap-2"><Label htmlFor="draft-title">Memory title</Label><Input id="draft-title" name="title" required maxLength={100} placeholder="Sunday in Grandma’s kitchen" /></div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2"><Label htmlFor="draft-person">Person</Label><Input id="draft-person" name="person" required maxLength={60} /></div>
+        <div className="grid gap-2"><Label htmlFor="draft-date">Date</Label><Input id="draft-date" name="date" type="date" required defaultValue={today} min="1000-01-01" max="9999-12-31" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2"><Label htmlFor="draft-dish">Dish</Label><Input id="draft-dish" name="dish" required maxLength={60} /></div>
+        <div className="grid gap-2"><Label htmlFor="draft-place">Place (optional)</Label><Input id="draft-place" name="place" maxLength={80} /></div>
+      </div>
+      <div className="grid gap-2"><Label htmlFor="draft-recipe">Recipe steps (optional, one per line)</Label><Textarea id="draft-recipe" name="recipe" maxLength={6000} /></div>
+      </div>
+      <p className="text-xs leading-relaxed text-muted-foreground">Saved in this browser only. Clearing browser data removes memories. A different device or link has its own album.</p>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={async () => {
+        try { await navigator.clipboard.writeText(`${words.story}\n\n${words.translation}`); setError('Words copied. Keep the audio download too.') }
+        catch { setError('Copy is unavailable. Select and copy the words in the story field.') }
+      }}>Copy words</Button>}
+      <Button type="submit" disabled={active || !!words.busy || saving} variant={mode === 'record' || (recording && !words.story) ? 'outline' : 'default'} className="min-h-11 rounded-full">{saving ? 'Saving…' : 'Save on this device'}</Button>
+    </form>
+  </DialogContent>
+}
