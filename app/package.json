@@ -19,7 +19,8 @@
     "preview": "npm run build && vite preview",
     "deploy": "bash ../scripts/cf-deploy.sh",
     "cf-typegen": "wrangler types",
-    "test:runtime": "vitest run --config vitest.config.runtime.ts"
+    "test:runtime": "vitest run --config vitest.config.runtime.ts",
+    "build:rekindle": "vite build --config vite.rekindle.config.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
