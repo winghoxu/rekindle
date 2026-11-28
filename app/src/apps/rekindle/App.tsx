@@ -1,117 +1,77 @@
-import { useRef, useState } from 'react'
-import { ArrowRight, Home, MapPin, Plus, Search, Users } from 'lucide-react'
+import { useRef, useState, type MouseEvent } from 'react'
+import { ArrowLeft, ArrowRight, Globe2, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Draft } from './Draft'
 import { FoodImage } from './FoodImage'
-import { emptyFilters, filterMemories, readDrafts, samples, type Memory, type Filters } from './memories'
+import { AlbumFilters } from './AlbumFilters'
+import { DiscoveryView } from './DiscoveryView'
+import { MemoryRow } from './MemoryRow'
+import { initialDiscovery } from './discovery'
+import { emptyFilters, filterMemories, readDrafts, samples, type Memory } from './memories'
 
+type View = 'welcome' | 'globe' | 'list' | 'album'
 export function App() {
   const opener = useRef<HTMLButtonElement | null>(null)
-  const [album, setAlbum] = useState(false)
+  const [history, setHistory] = useState<View[]>(['welcome'])
+  const view = history[history.length - 1]!
+  const navigate = (next: View) => setHistory(previous => previous[previous.length - 1] === next ? previous : [...previous, next])
   const [stored] = useState(readDrafts)
   const [drafts, setDrafts] = useState(stored.memories)
-  const [filters, setFilters] = useState<Filters>(emptyFilters)
+  const [filters, setFilters] = useState(emptyFilters)
+  const [discovery, setDiscovery] = useState(initialDiscovery)
+  const [longitude, setLongitude] = useState(100)
   const [selected, setSelected] = useState<Memory | null>(null)
   const [adding, setAdding] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const memories = [...samples, ...drafts]
   const visible = filterMemories(memories, filters)
   const years = [...new Set(visible.map(memory => memory.date.slice(0, 4)))]
-  const filterOptions = {
-    person: [...new Set(memories.map(memory => memory.person))].sort(),
-    year: [...new Set(memories.map(memory => memory.date.slice(0, 4)))].sort().reverse(),
-    dish: [...new Set(memories.map(memory => memory.dish))].sort(),
-  }
-  const hasFilters = Object.values(filters).some(Boolean)
-  return <div className="ember-app space-y-6 md:space-y-10">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-      <button onClick={() => setAlbum(false)} aria-label="Ember home" className="ember-display flex min-h-11 items-center gap-2 text-3xl text-primary"><img src="/rekindle/plate.png" alt="" className="size-9 object-contain" />Ember</button>
-      <nav aria-label="Ember navigation" className="flex items-center gap-2">
-        <Button variant="ghost" onClick={() => setAlbum(false)} aria-current={!album ? 'page' : undefined}><Home />Home</Button>
-        <Button variant="ghost" onClick={() => setAlbum(true)} aria-current={album ? 'page' : undefined}><Users />Family album</Button>
-      </nav>
+  const restoreFocus = (event: Event) => { event.preventDefault(); opener.current?.focus() }
+  const openMemory = (memory: Memory, event: MouseEvent<HTMLButtonElement>) => { opener.current = event.currentTarget; setSelected(memory) }
+  return <div className="ember-app ember-frame space-y-8">
+    <header className="flex flex-wrap items-center justify-between gap-2">
+      <button onClick={() => navigate('welcome')} aria-label="Ember home" className="min-h-12 text-2xl font-bold text-primary">Ember</button>
+      <span className="text-xs text-muted-foreground">Sample collection</span>
     </header>
-    {!album ? <section className="grid items-center gap-10 py-4 md:grid-cols-2 md:py-12">
-      <div className="space-y-6">
-        <p className="text-sm text-muted-foreground">Recipes are only the beginning</p>
-        <h1 className="ember-display text-5xl text-primary md:text-6xl">A little taste<br />of where<br />we come from.</h1>
-        <p className="text-lg text-muted-foreground">The dishes we love. The hands that taught us.<br />Keep them together, for the next generation.</p>
-        <Button size="lg" className="rounded-full px-8" onClick={() => setAlbum(true)}>Open the family album<ArrowRight /></Button>
-        <p className="text-xs text-muted-foreground">Explore a sample family. Your own drafts stay on this device.</p>
-      </div>
-      <div className="relative flex flex-col items-center gap-2">
-        <img src="/rekindle/sun.png" alt="" className="absolute right-0 top-0 w-20" />
-        <img src="/rekindle/plate.png" alt="A red hand-drawn plate with a village scene" className="w-full object-contain" />
-        <p className="ember-hand text-2xl text-primary">There’s always room at our table.</p>
-      </div>
+    {view === 'welcome' ? <section className="ember-welcome space-y-6">
+      <p className="text-xs text-muted-foreground">Memories that don’t go cold</p>
+      <h1>Keep their <br />stories close.</h1>
+      <p>Recipes, people and the places we call home.</p>
+      <img src="/rekindle/dumplings-plated.png" alt="Dumplings on the red illustrated plate" width="1254" height="1254" className="mx-auto aspect-square w-full max-w-96 object-contain" />
+      <Button className="w-full" onClick={() => navigate('globe')}>Explore the globe<ArrowRight /></Button>
+      <Button variant="link" className="px-0" onClick={() => navigate('album')}>Open the family album</Button>
+      <p className="text-xs text-muted-foreground">Sample stories. Your drafts stay on this device.</p>
     </section> : <>
-      <section className="flex flex-wrap items-end justify-between gap-5">
-        <div className="space-y-3"><p className="text-sm text-muted-foreground">Family album · Sample collection</p>
-          <h1 className="ember-display text-3xl text-primary md:text-4xl">Our table, through time.</h1>
-          <p className="text-sm text-muted-foreground">A recipe remembers who we are.</p></div>
-        <Button className="rounded-full px-6" onClick={event => { opener.current = event.currentTarget; setAdding(true) }}><Plus />Add a memory</Button>
-      </section>
-      <section aria-label="Filter memories" className="space-y-4">
-        <div className="grid grid-cols-3 items-end gap-3 lg:grid-cols-4">
-          <div className="relative col-span-3 lg:col-span-1"><Label className="sr-only" htmlFor="memory-search">Search memories</Label><Search aria-hidden="true" className="absolute left-3 top-3.5 size-4 text-muted-foreground" /><Input id="memory-search" value={filters.search} onChange={event => setFilters({ ...filters, search: event.target.value })} placeholder="Search a dish, place or memory" className="h-11 bg-background pl-10 shadow-none" /></div>
-          {(['person', 'year', 'dish'] as const).map(key => <div key={key} className="grid gap-1.5">
-            <Label htmlFor={`filter-${key}`} className="text-xs capitalize">{key}</Label>
-            <NativeSelect id={`filter-${key}`} className="h-11 rounded-lg bg-background pl-3 pr-7 text-xs text-foreground shadow-none sm:text-sm" value={filters[key]} onChange={event => setFilters({ ...filters, [key]: event.target.value })}>
-              <option value="">{{ person: 'Everyone', year: 'All years', dish: 'All dishes' }[key]}</option>
-              {filterOptions[key].map(value => <option key={value}>{value}</option>)}
-            </NativeSelect>
-          </div>)}
-        </div>
-        <div className="flex min-h-9 items-center justify-between gap-3 text-sm text-muted-foreground"><p role="status">{visible.length} {visible.length === 1 ? 'memory' : 'memories'} · Newest first</p>{hasFilters && <Button variant="ghost" size="sm" onClick={() => setFilters(emptyFilters)}>Clear filters</Button>}</div>
-      </section>
-      {stored.error && <p role="alert" className="text-sm text-destructive">{stored.error}</p>}
-      <div className="grid gap-8 md:grid-cols-[6rem_1fr] lg:gap-12">
-        <nav aria-label="Jump to year" className="flex flex-wrap content-start gap-2 md:sticky md:top-20 md:self-start">
-          <p className="w-full text-xs text-muted-foreground">Jump to year</p>
-          {years.map(year => <Button key={year} variant="outline" asChild className="rounded-lg border-transparent bg-transparent text-muted-foreground shadow-none hover:border-border hover:text-primary md:w-full"><a href={`#year-${year}`}>{year}</a></Button>)}
-        </nav>
-        <div className="min-w-0 space-y-12">
-          {years.map(year => <section id={`year-${year}`} key={year} className="scroll-mt-24 space-y-4" aria-label={`${year} memories`}>
-            <h2 className="ember-display text-3xl text-primary md:text-4xl">{year}</h2>
-            <div className="grid gap-6 border-l border-border pl-5 sm:grid-cols-2 lg:gap-8 lg:pl-8">
-              {visible.filter(memory => memory.date.startsWith(year)).map(memory => <Card key={memory.id} className="relative gap-0 rounded-lg border-0 bg-transparent p-0 shadow-none">
-                <span aria-hidden="true" className="absolute -left-7 top-6 size-3 rounded-full bg-primary ring-4 ring-background lg:-left-10" />
-                <button className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition-colors hover:border-primary focus-visible:outline-offset-4" onClick={event => { opener.current = event.currentTarget; setSelected(memory) }}>
-                  <FoodImage memory={memory} />
-                  <div className="w-full space-y-2 p-5">
-                    <p className="text-xs text-muted-foreground">{memory.person} · {new Date(`${memory.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</p>
-                    <h3 className="ember-display break-words text-2xl text-foreground group-hover:text-primary">{memory.title}</h3>
-                    <p className="flex items-center justify-between gap-3 text-sm text-muted-foreground"><span>{memory.local ? 'Local draft' : memory.dish}</span><ArrowRight aria-hidden="true" className="size-4 text-primary" /></p>
-                  </div>
-                </button>
-              </Card>)}
-            </div>
-          </section>)}
-          {!visible.length && <div className="space-y-4 rounded-lg border border-dashed p-8 text-center"><Search className="mx-auto size-8 text-primary" /><h2>No memories found</h2><p className="text-sm text-muted-foreground">Try another name or clear your filters.</p><Button onClick={() => setFilters(emptyFilters)} className="rounded-full">Show all memories</Button></div>}
-        </div>
-        <aside className="flex flex-wrap items-center gap-6 border-t pt-6 md:col-start-2">
-          <img src="/rekindle/home.png" alt="A red drawing of the family home" className="h-24 object-contain" />
-          <div className="space-y-2"><h2 className="ember-display text-xl text-primary">Every recipe has a person.</h2><p className="text-sm text-muted-foreground">Mei · Jason · Dad · You</p></div>
-          <div className="space-y-1 lg:ml-auto"><p className="text-xs text-muted-foreground">From the album · 2023</p><h3 className="ember-display text-xl">The first fold</h3><Button variant="link" className="justify-start p-0" onClick={event => { opener.current = event.currentTarget; setSelected(samples[2]!) }}>Revisit this memory<ArrowRight /></Button></div>
-        </aside>
-      </div>
+      <Button variant="link" className="px-0" onClick={() => setHistory(previous => previous.slice(0, -1))}><ArrowLeft />Back</Button>
+      {view === 'album' ? <section className="space-y-6">
+        <h1>Our table, <br />through time.</h1>
+        <Input aria-label="Search memories" placeholder="Find a place, dish or person" value={filters.search} onChange={event => setFilters({ ...filters, search: event.target.value })} />
+        <Button variant="outline" onClick={event => { opener.current = event.currentTarget; setFiltering(true) }}>Filters</Button>
+        <p role="status" className="text-xs text-muted-foreground">{visible.length} {visible.length === 1 ? 'memory' : 'memories'} · Newest first</p>
+        <nav aria-label="Jump to year" className="flex flex-wrap items-center gap-4 text-sm"><span>Jump to year</span>{years.map(year => <a key={year} href={`#year-${year}`}>{year}</a>)}</nav>
+        {years.map(year => <section id={`year-${year}`} key={year} className="scroll-mt-8"><h2 className="py-4">{year}</h2>{visible.filter(memory => memory.date.startsWith(year)).map(memory => <MemoryRow key={memory.id} memory={memory} onOpen={openMemory} />)}</section>)}
+        {!visible.length && <section className="space-y-4"><h2>No memories found</h2><p>Try another name or clear your filters.</p><Button onClick={() => setFilters(emptyFilters)}>Show all memories</Button></section>}
+      </section> : <DiscoveryView memories={memories} state={discovery} onChange={setDiscovery} list={view === 'list'} onSwitch={() => navigate(view === 'globe' ? 'list' : 'globe')} onOpen={openMemory} longitude={longitude} onRotate={setLongitude} />}
+      <nav aria-label="Ember navigation" className="ember-tabs">
+        <Button variant="ghost" aria-current={view === 'globe' || view === 'list' ? 'page' : undefined} onClick={() => navigate('globe')}><Globe2 />Globe</Button>
+        <Button variant="ghost" aria-current={view === 'album' ? 'page' : undefined} onClick={() => navigate('album')}><Users />Family</Button>
+        <Button variant="ghost" onClick={event => { opener.current = event.currentTarget; setAdding(true) }}><Plus />Add draft</Button>
+      </nav>
     </>}
-    <footer className="flex flex-wrap justify-between gap-3 border-t py-6 text-xs text-muted-foreground"><span>Ember — made of memories.</span><span>Sample stories · No audio recordings included</span></footer>
+    {stored.error && <p role="alert" className="text-sm text-destructive">{stored.error}</p>}
     <Dialog open={selected !== null} onOpenChange={() => setSelected(null)}>
-      {selected && <DialogContent className="max-h-[90dvh] overflow-y-auto" onCloseAutoFocus={event => { event.preventDefault(); opener.current!.focus() }}><DialogHeader>
-        <DialogTitle className="ember-display pr-6 text-3xl text-primary">{selected.title}</DialogTitle>
-        <DialogDescription>{selected.person} · {selected.date} · {selected.local ? 'Local draft' : 'Sample memory'}</DialogDescription></DialogHeader>
-        <div className="overflow-hidden rounded-lg"><FoodImage memory={selected} /></div>
-        {selected.place && <p className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4" />{selected.place}</p>}
-        <blockquote className="ember-hand text-2xl text-primary">“{selected.story}”</blockquote>
-        {!!selected.recipe.length && <><h3 className="font-semibold">At the table · {selected.dish}</h3><ol className="list-decimal space-y-3 pl-5 text-sm">{selected.recipe.map((step, index) => <li key={index}>{step}</li>)}</ol></>}
-        <Button variant="outline" className="rounded-full" onClick={() => setSelected(null)}>Back to album</Button>
+      {selected && <DialogContent className="ember-app ember-dialog" onCloseAutoFocus={restoreFocus}>
+        <DialogHeader><DialogTitle className="pr-6">{selected.title}</DialogTitle><DialogDescription>{selected.person} · {selected.place} · {selected.date} · {selected.local ? 'Local draft' : 'Sample memory'}</DialogDescription></DialogHeader>
+        <FoodImage memory={selected} />
+        <blockquote>“{selected.story}”</blockquote>
+        {!!selected.recipe.length && <><h2>At the table · {selected.dish}</h2><ol className="list-decimal space-y-3 pl-5">{selected.recipe.map((step, index) => <li key={index}>{step}</li>)}</ol></>}
+        <p className="text-xs text-muted-foreground">No audio recording is included.</p>
+        <Button variant="outline" onClick={() => setSelected(null)}>{view === 'album' ? 'Back to album' : 'Back to memories'}</Button>
       </DialogContent>}
     </Dialog>
-    <Dialog open={adding} onOpenChange={setAdding}>{adding && <Draft onCloseAutoFocus={event => { event.preventDefault(); opener.current!.focus() }} onSave={saved => { setDrafts(saved); setFilters(emptyFilters); setAdding(false) }} />}</Dialog>
+    <Dialog open={filtering} onOpenChange={setFiltering}>{filtering && <AlbumFilters filters={filters} memories={memories} onApply={value => { setFilters(value); setFiltering(false) }} onCloseAutoFocus={restoreFocus} />}</Dialog>
+    <Dialog open={adding} onOpenChange={setAdding}>{adding && <Draft onCloseAutoFocus={restoreFocus} onSave={saved => { setDrafts(saved); setFilters(emptyFilters); setAdding(false); navigate('album') }} />}</Dialog>
   </div>
 }

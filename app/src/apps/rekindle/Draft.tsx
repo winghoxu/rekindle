@@ -9,8 +9,8 @@ import { STORAGE_KEY, memorySchema, type Memory } from './memories'
 export function Draft({ onSave, onCloseAutoFocus }: { onSave: (drafts: Memory[]) => void; onCloseAutoFocus: ComponentProps<typeof DialogContent>['onCloseAutoFocus'] }) {
   const [error, setError] = useState('')
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
-  return <DialogContent className="max-h-[90dvh] overflow-y-auto" onCloseAutoFocus={onCloseAutoFocus}>
-    <DialogHeader><DialogTitle>Add a memory</DialogTitle>
+  return <DialogContent className="ember-app ember-dialog" onCloseAutoFocus={onCloseAutoFocus}>
+    <DialogHeader><DialogTitle>Keep a memory.</DialogTitle>
       <DialogDescription>A text draft, stored only in this browser. It will not sync or be shared.</DialogDescription></DialogHeader>
     <form className="grid gap-4" onSubmit={event => {
       event.preventDefault()

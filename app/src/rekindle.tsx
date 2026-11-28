@@ -5,7 +5,7 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-6 sm:px-8">
+    <main className="min-h-screen w-full">
       <App />
     </main>
   </StrictMode>,

@@ -12,35 +12,29 @@ function album() {
 }
 function change(label: string, value: string) { fireEvent.change(screen.getByLabelText(label), { target: { value } }) }
 function draft() {
-  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Add draft' }))
   change('Memory title', 'Rice with Mum'); change('Person', 'Mum'); change('Dish', 'Rice'); change('Your story', 'A warm lunch.')
 }
 function save() { fireEvent.submit(screen.getByLabelText('Memory title').closest('form')!) }
-it('navigates welcome and album, filters by all fields, resets, and preserves filters after details', () => {
+it('applies staged filters and preserves them after details', () => {
   album()
   expect(screen.getByRole('status').textContent).toBe('6 memories · Newest first')
-  change('Search memories', ' DUMPLINGS '); change('person', 'Mei'); change('year', '2026'); change('dish', 'Dumplings')
+  change('Search memories', ' DUMPLINGS ')
+  fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  change('person', 'Mei'); change('year', '2026'); change('dish', 'Dumplings')
+  fireEvent.click(screen.getByRole('button', { name: 'Show memories' }))
   expect(screen.getByRole('status').textContent).toBe('1 memory · Newest first')
   fireEvent.click(screen.getByRole('button', { name: /New Year at home/ }))
   expect(screen.getByRole('dialog').textContent).toContain('Gather around the table')
   fireEvent.click(screen.getByRole('button', { name: 'Back to album' }))
-  expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByLabelText('person').getAttribute('id')).toBe('filter-person')
-  expect((screen.getByLabelText('person') as HTMLSelectElement).value).toBe('Mei')
+  expect(screen.getByRole('status').textContent).toBe('1 memory · Newest first')
   change('Search memories', 'not a memory')
   expect(screen.getByText('No memories found')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Show all memories' }))
-  expect(screen.getByRole('status').textContent).toContain('6 memories')
-  change('dish', 'Soup')
-  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
   const jump = screen.getByRole('navigation', { name: 'Jump to year' })
   expect(within(jump).getByRole('link', { name: '1975' }).getAttribute('href')).toBe('#year-1975')
-  fireEvent.click(screen.getByRole('button', { name: 'Revisit this memory' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Home' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Family album' }))
   fireEvent.click(screen.getByRole('button', { name: 'Ember home' }))
-  expect(screen.getByRole('button', { name: 'Open the family album' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Explore the globe' })).toBeTruthy()
 })
 it('saves a local draft, shows details without optional fields, and reloads it', () => {
   album(); draft(); save()
@@ -95,7 +89,7 @@ it('loads through the mini app route and returns keyboard focus after dialogs', 
   fireEvent.click(card)
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   await vi.waitFor(() => expect(document.activeElement).toBe(card))
-  const add = screen.getByRole('button', { name: 'Add a memory' })
+  const add = screen.getByRole('button', { name: 'Add draft' })
   fireEvent.click(add)
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   await vi.waitFor(() => expect(document.activeElement).toBe(add))
