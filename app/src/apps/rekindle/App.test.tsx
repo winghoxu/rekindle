@@ -4,18 +4,19 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { filterMemories, emptyFilters, samples, STORAGE_KEY, readDrafts } from './memories'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '/') })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 function album() {
+  window.history.replaceState(null, '', '/?view=welcome')
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Open the family album' }))
 }
 function change(label: string, value: string) { fireEvent.change(screen.getByLabelText(label), { target: { value } }) }
 function draft() {
-  fireEvent.click(screen.getByRole('button', { name: 'Add draft' }))
-  change('Memory title', 'Rice with Mum'); change('Person', 'Mum'); change('Dish', 'Rice'); change('Your story', 'A warm lunch.')
+  fireEvent.click(screen.getByRole('button', { name: 'Add a memory' }))
+  change('Title', 'Rice with Mum'); change('Person', 'Mum'); change('Dish', 'Rice'); change('Your story', 'A warm lunch.')
 }
-function save() { fireEvent.submit(screen.getByLabelText('Memory title').closest('form')!) }
+function save() { fireEvent.submit(screen.getByLabelText('Title').closest('form')!) }
 it('applies staged filters and preserves them after details', () => {
   album()
   expect(screen.getByRole('status').textContent).toBe('6 memories · Newest first')
@@ -38,23 +39,22 @@ it('applies staged filters and preserves them after details', () => {
 })
 it('saves a local draft, shows details without optional fields, and reloads it', () => {
   album(); draft(); save()
-  expect(screen.queryByRole('dialog')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: /Rice with Mum/ }))
+  expect(screen.getByRole('dialog')).toBeTruthy()
   expect(screen.getByRole('dialog').textContent).toContain('Local draft')
   expect(screen.getByRole('dialog').textContent).not.toContain('At the table')
   fireEvent.click(screen.getByRole('button', { name: 'Back to album' }))
   cleanup(); album()
   expect(screen.getByRole('button', { name: /Rice with Mum/ })).toBeTruthy()
-  draft(); change('Memory title', 'Second lunch'); change('Recipe steps (optional, one per line)', 'Boil water\n\nAdd rice'); change('Place (optional)', 'Home'); save()
+  draft(); change('Title', 'Second lunch'); change('Recipe steps (one per line)', 'Boil water\n\nAdd rice'); change('Place', 'Home'); save()
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).length).toBe(2)
 })
 it('keeps unsaved words when storage fails, validates spaces, and allows cancel', () => {
-  album(); draft(); change('Memory title', '  '); save()
-  expect(screen.getByRole('alert').textContent).toContain('Add a title')
-  change('Memory title', 'Rice with Mum')
+  album(); draft(); change('Your story', '  '); save()
+  expect(screen.getByRole('alert').textContent).toContain('1 to 4000')
+  change('Your story', 'A warm lunch.')
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota') })
   save()
-  expect(screen.getByRole('alert').textContent).toContain('could not save')
+  expect(screen.getByRole('alert').textContent).toContain('could not be saved')
   expect((screen.getByLabelText('Your story') as HTMLTextAreaElement).value).toBe('A warm lunch.')
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -76,6 +76,7 @@ it('merges a draft saved in another tab after this album opened', () => {
   album(); draft()
   localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...samples[0], id: 'other-tab', title: 'From another tab', local: true }]))
   save()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to album' }))
   expect(screen.getByRole('button', { name: /From another tab/ })).toBeTruthy()
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).length).toBe(2)
 })
@@ -89,7 +90,7 @@ it('loads through the mini app route and returns keyboard focus after dialogs', 
   fireEvent.click(card)
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   await vi.waitFor(() => expect(document.activeElement).toBe(card))
-  const add = screen.getByRole('button', { name: 'Add draft' })
+  const add = screen.getByRole('button', { name: 'Add a memory' })
   fireEvent.click(add)
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   await vi.waitFor(() => expect(document.activeElement).toBe(add))
@@ -105,6 +106,7 @@ it('shows the matching food in the album and details, and uses a plate for memor
   const soupCard = screen.getByRole('button', { name: /A bowl after school/ })
   expect(within(soupCard).getByRole('img').getAttribute('src')).toBe('/rekindle/plate.png')
   draft(); change('Dish', 'Dumplings'); save()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to album' }))
   const localCard = screen.getByRole('button', { name: /Rice with Mum/ })
   expect(within(localCard).getByRole('img').getAttribute('src')).toBe('/rekindle/plate.png')
 })

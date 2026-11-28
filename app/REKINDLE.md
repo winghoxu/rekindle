@@ -12,8 +12,7 @@ npm run build:rekindle
 The static output is `app/dist-rekindle/`. It can be served by Cloudflare Pages
 or a Cloudflare Worker with an assets binding and single-page application fallback.
 The preview uses sample memories. Added text drafts stay in browser storage on
-that device and origin. It has no shared family database, authentication,
-recording, or translation service.
+that device and origin. It has no shared family database or authentication. The combined preview adds the local voice tools described below.
 
 The artwork in `public/rekindle/` was exported from the team's Figma Page 1
 artwork components in file `6jy0mqTrpI3dMA0h1hyL8g`.
@@ -62,3 +61,28 @@ The Figma screenshot is a design reference and is not shipped as the globe.
 For local review, run `npm run build:rekindle`, then serve `dist-rekindle` with
 an HTTP static server. Check phone widths from 320px, keyboard navigation, reduced
 motion, map resource failure, and draft storage on that preview origin.
+
+## Combined preview capture
+
+The approved mono preview now also includes story-first writing and voice capture.
+Only the story is required for text. Titles are suggested; dates and other details
+remain optional. Local memories can be edited. Unknown dates use an Undated group.
+Returning visitors open the album. The browser Back button restores prior routes;
+closing writing or voice capture keeps unfinished input while this page is open.
+Text editing checks for changes from another tab before saving.
+
+Voice capture supports microphone recording or audio upload, up to two minutes and
+10 MiB. Turn into text and Translate to English send the selected input to Cloudflare
+only when requested. Review names and quantities with the speaker: Cantonese
+transcription and machine translation can be wrong. Physical iOS Safari and Android
+Chrome capture have not been verified. Original audio and reviewed words save together
+in IndexedDB (`rekindle-voice-memories`); legacy text drafts keep their existing key.
+Audio can be played or downloaded. Editing a voice memory preserves its original
+recording and marks old translations when words change. No account, sync, backup or
+public sharing is provided. Clearing browser data removes local records. All local
+text and voice memories stay outside Explore.
+
+Deploy the standalone preview with `wrangler deploy --config wrangler.rekindle.jsonc`
+after `npm run build:rekindle`. The bounded processing Worker uses an AI binding and
+five requests per minute per IP, same-origin checks, and no input logging. The shared
+workspace API reports unavailable unless its optional voice bindings are configured.

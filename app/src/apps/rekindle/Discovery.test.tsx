@@ -6,7 +6,7 @@ import { discover, initialDiscovery, locationOf } from './discovery'
 import { samples, STORAGE_KEY } from './memories'
 
 beforeEach(() => {
-  localStorage.clear()
+  localStorage.clear(); window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ type: 'FeatureCollection', features: [] })))
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })

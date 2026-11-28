@@ -10,6 +10,18 @@
 The current site opens a family album, but the Figma phone design centres on a globe and uses different navigation and layouts. Keep the Figma phone flow, with Intel One Mono, bolder headings and a simpler style based on the supplied food and recipe references. Preserve the working album and local drafts.
 
 ## What Changes
+- Combine voice capture and simpler story capture with the approved mono phone design. Keep the globe and the exact welcome tagline. Returning visitors open their album; new visitors keep the approved welcome.
+  ```mermaid
+  flowchart TD
+    Album --> Add[Add a memory]
+    Add --> Write[Write a story]
+    Add --> Voice[Record or upload]
+    Voice --> Review[Review transcript and translation]
+    Write --> Save[Save on this device]
+    Review --> Save
+    Save --> Detail[Read, listen and edit details]
+    Album --> Globe[Explore globe or list]
+  ```
 - Use Intel One Mono throughout, with bold headings and key actions. Make the globe the main welcome action and keep a clear album link. Use warm cream, red accents, plated food and more space.
   ```page
   Before: pages/before-welcome.html
@@ -34,9 +46,9 @@ The current site opens a family album, but the Figma phone design centres on a g
   Memory: pages/after-detail.html
   Local draft: pages/after-draft.html
   ```
-- Check the phone flow against Figma and the look against these updated review screens, then check smaller phones, desktop, keyboard use and reduced motion. Use sample labels and working actions in place of audio, account or privacy controls that this demo cannot provide.
+- Check the phone flow against Figma and the look against these updated review screens, then check smaller phones, desktop, keyboard use and reduced motion. Keep recording and translation actions connected to the existing service. Do not imply accounts, public sharing or shared family storage.
 
-Non-goals: recording, translation, Ask the cook, real public sharing, accounts, or shared family storage. Voice work can be planned separately.
+Non-goals: Ask the cook, real public sharing, accounts, and shared family storage. Integrate the implemented voice and simple capture branches into the approved preview; do not claim unimplemented features.
 
 ## What the build needs
 - **Figma references**: Ready, the team Figma Phone page and five saved screen references.
@@ -87,3 +99,7 @@ Existing React mini app and standalone entry, shared styles, local sample locati
 - **2026-11-28** — Assumed inside shipping: repair the shared optional binding types after the first enabled CI run and one rerun both failed. Wrangler regenerates types from this project, which has no live-line or memory bucket binding. Keep optional services fully typed, retain mini-app memory exclusions, and use the optional owner policy type. Regenerated declarations and all existing checks pass locally; no check was loosened.
 
 - 2026-11-28: The enabled remote build required a staging environment. Added a separate rekindle-staging Worker and database, without memory bindings or schedules. Production is unchanged. Exact branch build and binding parity pass; independent review found no issue. No checks were weakened.
+
+- **2026-11-28** — Asked: bring together all other branch features into the preview. Integrate voice branch `89e9479` and simplified capture branch `281245c` with this design. Other branch tips are ancestors or plan-only. Preserve existing stored memories and audio, staged filters, globe, local-only drafts and exact tagline. Update the existing preview, not production. Voice quality and physical-device limitations remain explicit.
+
+- **2026-11-28** — Built and checked the combined preview. Review found two navigation faults: a dead first Back press, and voice save opening the album instead of the saved memory. Both were fixed with regression tests. The live check found an empty quote on audio-only memories; the quote is now hidden. The person approved the preview upload and asked to publish.

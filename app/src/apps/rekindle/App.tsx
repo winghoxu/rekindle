@@ -1,35 +1,49 @@
 import { useRef, useState, type MouseEvent } from 'react'
 import { ArrowLeft, ArrowRight, Globe2, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Album } from './Album'
+import { Dialog } from '@/components/ui/dialog'
+import { VoiceDraft } from './VoiceDraft'
+import { MemoryDetail } from './MemoryDetail'
+import { voiceStore } from './voice-store'
+import { useMemories, saveVoiceEdit } from './useMemories'
+import { emptyCapture, editCapture, type Capture } from './capture'
+import { useDestination, type Destination } from './navigation'
 import { Draft } from './Draft'
-import { FoodImage } from './FoodImage'
 import { AlbumFilters } from './AlbumFilters'
 import { DiscoveryView } from './DiscoveryView'
-import { MemoryRow } from './MemoryRow'
 import { initialDiscovery } from './discovery'
-import { emptyFilters, filterMemories, readDrafts, samples, type Memory } from './memories'
+import { emptyFilters, type Memory } from './memories'
 
-type View = 'welcome' | 'globe' | 'list' | 'album'
+function captureState(destination: Destination, selected: Memory | null, editing: Capture | null, capture: Capture) {
+  const adding = destination.capture === 'new' || (destination.capture === 'edit' && !!(editing || selected?.local))
+  const activeCapture = destination.capture === 'edit' ? editing ?? (selected?.local ? editCapture(selected) : emptyCapture) : capture
+  return { adding, activeCapture }
+}
+
 export function App() {
   const opener = useRef<HTMLButtonElement | null>(null)
-  const [history, setHistory] = useState<View[]>(['welcome'])
-  const view = history[history.length - 1]!
-  const navigate = (next: View) => setHistory(previous => previous[previous.length - 1] === next ? previous : [...previous, next])
-  const [stored] = useState(readDrafts)
-  const [drafts, setDrafts] = useState(stored.memories)
+  const { destination, navigate: go, close } = useDestination()
+  const view = destination.view
+  const history = useRef<(typeof view)[]>(view === 'welcome' ? [] : ['welcome'])
+  const navigate = (next: typeof view) => { if (next === view) return; history.current.push(view); go({ view: next }) }
+  const [voiceVersion, setVoiceVersion] = useState(0)
+  const { memories, voices, setVoices, setDrafts, error } = useMemories()
+  const [capture, setCapture] = useState<Capture>(emptyCapture)
+  const [edits, setEdits] = useState<Record<string, Capture>>({})
+  const editing = edits[destination.memory ?? ''] ?? null
+  const setEditing = (value: Capture) => setEdits(previous => ({ ...previous, [destination.memory!]: value }))
+  const [success, setSuccess] = useState('')
+  const selected = memories.find(memory => memory.id === destination.memory) ?? null
+  const voice = voices.find(memory => memory.id === destination.memory)
+  const { adding, activeCapture } = captureState(destination, selected, editing, capture)
   const [filters, setFilters] = useState(emptyFilters)
   const [discovery, setDiscovery] = useState(initialDiscovery)
   const [longitude, setLongitude] = useState(100)
-  const [selected, setSelected] = useState<Memory | null>(null)
-  const [adding, setAdding] = useState(false)
   const [filtering, setFiltering] = useState(false)
-  const memories = [...samples, ...drafts]
-  const visible = filterMemories(memories, filters)
-  const years = [...new Set(visible.map(memory => memory.date.slice(0, 4)))]
   const restoreFocus = (event: Event) => { event.preventDefault(); opener.current?.focus() }
-  const openMemory = (memory: Memory, event: MouseEvent<HTMLButtonElement>) => { opener.current = event.currentTarget; setSelected(memory) }
+  const showSaved = (id: string) => { setSuccess(id); setVoiceVersion(value => value + 1); go({ view, memory: id }, true) }
+  const openMemory = (memory: Memory, event: MouseEvent<HTMLButtonElement>) => { opener.current = event.currentTarget; setSuccess(''); go({ view, memory: memory.id }) }
   return <div className="ember-app ember-frame space-y-8">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <button onClick={() => navigate('welcome')} aria-label="Ember home" className="min-h-12 text-2xl font-bold text-primary">Ember</button>
@@ -44,34 +58,32 @@ export function App() {
       <Button variant="link" className="px-0" onClick={() => navigate('album')}>Open the family album</Button>
       <p className="text-xs text-muted-foreground">Sample stories. Your drafts stay on this device.</p>
     </section> : <>
-      <Button variant="link" className="px-0" onClick={() => setHistory(previous => previous.slice(0, -1))}><ArrowLeft />Back</Button>
-      {view === 'album' ? <section className="space-y-6">
-        <h1>Our table, <br />through time.</h1>
-        <Input aria-label="Search memories" placeholder="Find a place, dish or person" value={filters.search} onChange={event => setFilters({ ...filters, search: event.target.value })} />
-        <Button variant="outline" onClick={event => { opener.current = event.currentTarget; setFiltering(true) }}>Filters</Button>
-        <p role="status" className="text-xs text-muted-foreground">{visible.length} {visible.length === 1 ? 'memory' : 'memories'} · Newest first</p>
-        <nav aria-label="Jump to year" className="flex flex-wrap items-center gap-4 text-sm"><span>Jump to year</span>{years.map(year => <a key={year} href={`#year-${year}`}>{year}</a>)}</nav>
-        {years.map(year => <section id={`year-${year}`} key={year} className="scroll-mt-8"><h2 className="py-4">{year}</h2>{visible.filter(memory => memory.date.startsWith(year)).map(memory => <MemoryRow key={memory.id} memory={memory} onOpen={openMemory} />)}</section>)}
-        {!visible.length && <section className="space-y-4"><h2>No memories found</h2><p>Try another name or clear your filters.</p><Button onClick={() => setFilters(emptyFilters)}>Show all memories</Button></section>}
-      </section> : <DiscoveryView memories={memories} state={discovery} onChange={setDiscovery} list={view === 'list'} onSwitch={() => navigate(view === 'globe' ? 'list' : 'globe')} onOpen={openMemory} longitude={longitude} onRotate={setLongitude} />}
+      <Button variant="link" className="px-0" onClick={() => go({ view: history.current.pop() ?? 'welcome' })}><ArrowLeft />Back</Button>
+      {view === 'album' ? <Album memories={memories} filters={filters} setFilters={setFilters} openMemory={openMemory} openFilters={event => { opener.current = event.currentTarget; setFiltering(true) }} /> : <DiscoveryView memories={memories} state={discovery} onChange={setDiscovery} list={view === 'list'} onSwitch={() => navigate(view === 'globe' ? 'list' : 'globe')} onOpen={openMemory} longitude={longitude} onRotate={setLongitude} />}
       <nav aria-label="Ember navigation" className="ember-tabs">
         <Button variant="ghost" aria-current={view === 'globe' || view === 'list' ? 'page' : undefined} onClick={() => navigate('globe')}><Globe2 />Globe</Button>
         <Button variant="ghost" aria-current={view === 'album' ? 'page' : undefined} onClick={() => navigate('album')}><Users />Family</Button>
-        <Button variant="ghost" onClick={event => { opener.current = event.currentTarget; setAdding(true) }}><Plus />Add draft</Button>
+        <Button variant="ghost" onClick={event => { opener.current = event.currentTarget; go({ view, capture: 'new' }) }}><Plus />Add a memory</Button>
       </nav>
     </>}
-    {stored.error && <p role="alert" className="text-sm text-destructive">{stored.error}</p>}
-    <Dialog open={selected !== null} onOpenChange={() => setSelected(null)}>
-      {selected && <DialogContent className="ember-app ember-dialog" onCloseAutoFocus={restoreFocus}>
-        <DialogHeader><DialogTitle className="pr-6">{selected.title}</DialogTitle><DialogDescription>{selected.person} · {selected.place} · {selected.date} · {selected.local ? 'Local draft' : 'Sample memory'}</DialogDescription></DialogHeader>
-        <FoodImage memory={selected} />
-        <blockquote>“{selected.story}”</blockquote>
-        {!!selected.recipe.length && <><h2>At the table · {selected.dish}</h2><ol className="list-decimal space-y-3 pl-5">{selected.recipe.map((step, index) => <li key={index}>{step}</li>)}</ol></>}
-        <p className="text-xs text-muted-foreground">No audio recording is included.</p>
-        <Button variant="outline" onClick={() => setSelected(null)}>{view === 'album' ? 'Back to album' : 'Back to memories'}</Button>
-      </DialogContent>}
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <Dialog open={selected !== null && !adding} onOpenChange={close}>
+      {selected && <MemoryDetail selected={selected} voice={voice} success={success} album={view === 'album'} close={close} restoreFocus={restoreFocus}
+        onEdit={() => { if (!editing) setEditing(editCapture(selected)); go({ ...destination, capture: 'edit' }) }} />}
     </Dialog>
     <Dialog open={filtering} onOpenChange={setFiltering}>{filtering && <AlbumFilters filters={filters} memories={memories} onApply={value => { setFilters(value); setFiltering(false) }} onCloseAutoFocus={restoreFocus} />}</Dialog>
-    <Dialog open={adding} onOpenChange={setAdding}>{adding && <Draft onCloseAutoFocus={restoreFocus} onSave={saved => { setDrafts(saved); setFilters(emptyFilters); setAdding(false); navigate('album') }} />}</Dialog>
+    <Dialog open={adding} onOpenChange={close}>{adding && <Draft value={activeCapture}
+      onChange={destination.capture === 'edit' ? setEditing : setCapture} memories={memories} onClose={close}
+      onVoice={destination.capture === 'new' ? () => go({ view, capture: 'voice' }) : undefined}
+      onCommit={voice ? saveVoiceEdit : undefined} onReload={voice ? voiceStore : undefined}
+      onCloseAutoFocus={restoreFocus} onSave={(saved, memory) => {
+        if (voice) setVoices(saved as typeof voices)
+        else setDrafts(saved)
+        setSuccess(memory.id); setCapture(emptyCapture); setEdits(previous => { const next = { ...previous }; delete next[memory.id]; return next })
+        go({ view, memory: memory.id }, true)
+      }} />}</Dialog>
+    <Dialog open={destination.capture === 'voice'} onOpenChange={close}><VoiceDraft key={voiceVersion} onCloseAutoFocus={restoreFocus}
+      onSave={(saved, id) => { setDrafts(saved); showSaved(id) }}
+      onVoiceSave={(saved, id) => { setVoices(saved); showSaved(id) }} /></Dialog>
   </div>
 }

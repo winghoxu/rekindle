@@ -6,7 +6,7 @@ The existing React app has welcome, album, memory details and local text drafts.
 Figma file `6jy0mqTrpI3dMA0h1hyL8g`, Phone page `15:4`: welcome `28:623`, globe `17:77`, globe/list `17:113`, album `35:459`, filters `35:535`. The user’s later font and minimal-style request overrides Figma’s type and decorative treatment, not the discovery flow. Saved screenshots are references, never production page assets.
 
 ## Goals / Non-Goals
-Use the current app and standalone entry. Preserve all existing draft fields, validation, storage keys, error handling, combined filters and detail return behavior. Do not add services, public uploads, recording or privacy claims.
+Use the current app and standalone entry. Preserve all existing draft fields, validation, storage keys, error handling, combined filters and detail return behavior. Integrate the existing voice-processing service and local recording from the voice branch. Do not add public uploads or privacy claims.
 
 ## Visual direction
 A family recipe notebook: warm cream, restrained red, plated food and open space. Use Intel One Mono regular (400) for reading and bold (700) for headings, selected controls and primary actions. Replace Merge One, Inter and Caveat inside Ember, including quotes; retain system fallback for missing scripts such as Chinese. Do not style the workspace shell. Self-host the official regular and bold WOFF2 files and OFL license; no synthetic bold. Source: https://github.com/intel/intel-one-mono/releases/tag/V1.5.0.
@@ -52,3 +52,9 @@ Monospace uses more width → short copy, natural wrapping and small-phone check
 
 ## Rollback
 No data migration. Keep existing draft storage format; reverting UI and sample metadata leaves stored drafts readable.
+
+## Combined preview integration
+Use current Intel One Mono styling and globe as the visual base. Port implemented behavior from `89e9479` (voice) and `281245c` (simplified flow), reading their source and tests; do not overwrite this App with either branch wholesale. Keep common ancestor album artwork and catchphrase. Preserve storage keys and extend the memory schema to accept optional story details, voice metadata and discovery metadata together. Editing text must retain voice references. Local records must never appear in public Explore. Preserve unknown dates as an undated group. Keep pending input and conflict recovery. Audio stays in IndexedDB; only explicitly requested processing reaches the existing Worker AI API. Use the existing standalone voice Worker configuration for the approved preview, retaining rate limits, request bounds, no input logging and error handling. Production configuration and the release gate stay unchanged.
+
+### Combined UX
+Keep existing welcome layout. Returning users open family memories. Add a memory offers writing and voice capture within the same minimal styling. Writing requires only the story; optional details can be added later. Recording/upload leads through review and explicit translation to save, then detail playback. Back restores filters, discovery and unfinished text. Errors preserve user input. Transcript accuracy must not be represented as guaranteed.

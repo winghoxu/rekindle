@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const memorySchema = z.object({
   id: z.string(), title: z.string(), person: z.string(), date: z.string(), dish: z.string(),
-  place: z.string(), story: z.string(), recipe: z.array(z.string()), local: z.boolean(), placeId: z.string().optional(), explore: z.boolean().optional(),
+  place: z.string(), story: z.string(), recipe: z.array(z.string()), local: z.boolean(), createdAt: z.string().optional(), updatedAt: z.string().optional(), placeId: z.string().optional(), explore: z.boolean().optional(),
 })
 export type Memory = z.infer<typeof memorySchema>
 export const STORAGE_KEY = 'rekindle-memory-drafts-v1'
@@ -43,5 +43,10 @@ export function filterMemories(memories: Memory[], filters: Filters) {
       (!filters.person || memory.person === filters.person) &&
       (!filters.year || memory.date.slice(0, 4) === filters.year) &&
       (!filters.dish || memory.dish === filters.dish)
-  }).sort((a, b) => b.date.localeCompare(a.date))
+  }).sort((a, b) => {
+    if (!a.date && !b.date) return (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    if (!a.date) return -1
+    if (!b.date) return 1
+    return b.date.localeCompare(a.date)
+  })
 }

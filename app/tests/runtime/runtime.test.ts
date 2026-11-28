@@ -2,6 +2,7 @@
 // its own `describe`. A server app's file is apps/<name>.ts, imported here. wiki/stack/testing.md
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { access } from "./apps/access.ts";
+import { rekindle } from "./apps/rekindle.ts";
 import { hello } from "./apps/hello.ts";
 import { inbox } from "./apps/inbox.ts";
 import { knowledge } from "./apps/knowledge.ts";
@@ -12,7 +13,7 @@ import { playback } from "./services.ts";
 import { resetToSeed, saveSeed, startRuntime } from "./setup.ts";
 
 // Access runs first: it clears the Access tables to prove a fresh install's first start, and each later app resets.
-const APPS = { access, hello, inbox, knowledge };
+const APPS = { access, hello, inbox, knowledge, rekindle };
 const timing = budget(Object.keys(APPS));
 const JWKS = `https://${site.domain}/cdn-cgi/access/certs`;
 const outbound: string[] = [];

@@ -11,9 +11,9 @@ export function AlbumFilters({ filters, memories, onApply, onCloseAutoFocus }: {
 }) {
   const [pending, setPending] = useState(filters)
   const options = {
-    person: [...new Set(memories.map(memory => memory.person))].sort(),
-    year: [...new Set(memories.map(memory => memory.date.slice(0, 4)))].sort().reverse(),
-    dish: [...new Set(memories.map(memory => memory.dish))].sort(),
+    person: [...new Set(memories.map(memory => memory.person).filter(Boolean))].sort(),
+    year: [...new Set(memories.map(memory => memory.date.slice(0, 4)).filter(Boolean))].sort().reverse(),
+    dish: [...new Set(memories.map(memory => memory.dish).filter(Boolean))].sort(),
   }
   return <DialogContent className="ember-app ember-dialog" onCloseAutoFocus={onCloseAutoFocus}>
     <DialogHeader><DialogTitle>Filter memories</DialogTitle><DialogDescription>Choose your filters, then show memories.</DialogDescription></DialogHeader>
