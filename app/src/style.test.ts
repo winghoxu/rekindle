@@ -164,9 +164,29 @@ it("holds every screen to the look: the four design rules are on, as errors", ()
 
 it("opens full screen from a phone's home screen, under its generic title", () => {
   const html = readFileSync(join(app, "index.html"), "utf8");
+  const rekindle = readFileSync(join(app, "rekindle.html"), "utf8");
   expect(html).toMatch(/<meta name="viewport" content="[^"]*\bviewport-fit=cover\b[^"]*"/);
+  expect(rekindle).toMatch(/<meta name="viewport" content="[^"]*\bviewport-fit=cover\b[^"]*"/);
   expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
   expect(html).toContain("<title>Your apps</title>");
+});
+
+it("keeps Rekindle phone dialogs in the safe, scrollable viewport", () => {
+  const css = readFileSync(join(app, "src/index.css"), "utf8");
+  const mobileDialog = /@media \(max-width: 639px\) \{\s*\.ember-app\.ember-dialog \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  expect(mobileDialog).toMatch(/inset:\s*0;/);
+  expect(mobileDialog).toMatch(/translate:\s*none !important;/);
+  expect(mobileDialog).toMatch(/transform:\s*none;/);
+  expect(mobileDialog).toMatch(/width:\s*100%;/);
+  expect(mobileDialog).toMatch(/height:\s*100dvh;/);
+  expect(mobileDialog).toMatch(/max-height:\s*100dvh;/);
+  expect(mobileDialog).toMatch(/overflow-y:\s*auto;/);
+  expect(mobileDialog).toMatch(/safe-area-inset-top/);
+  expect(mobileDialog).toMatch(/safe-area-inset-bottom/);
+  expect(css).toMatch(/\.ember-app\.ember-dialog > \[data-slot="dialog-close"\]\s*\{\s*position:\s*fixed;\s*top:\s*max\(16px,\s*env\(safe-area-inset-top\)\)/);
+  const narrowAt = css.indexOf("@media (max-width: 359px)");
+  const wideAt = css.indexOf("@media (min-width: 768px)", narrowAt);
+  expect(css.slice(narrowAt, wideAt)).toMatch(/\.ember-plates \{\s*margin-left: -20px;\s*margin-right: -20px;/);
 });
 
 it("gives every page one frame: the bar's contents and the page share a width and a left edge", async () => {
