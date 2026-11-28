@@ -87,3 +87,26 @@ The site SHALL provide working bottom navigation, keyboard alternatives to globe
 #### Scenario: No search results
 - **WHEN** globe or list search matches no memories
 - **THEN** the site shows an empty state with a working reset instead of a stale selected memory
+
+### Requirement: Combined memory capture preserves the approved phone design
+The app SHALL combine the implemented voice and simplified capture features with Intel One Mono, the globe and the welcome tagline without losing existing device-local memories.
+
+#### Scenario: Story-first capture and later editing
+- **WHEN** a person enters only a story and saves it
+- **THEN** the app saves a local memory with a suggested editable title and no invented event date, opens its details, and allows optional details to be added later
+
+#### Scenario: Recording review and persistence
+- **WHEN** a person records or uploads audio, reviews its transcript, requests English translation and saves
+- **THEN** the app stores the original audio and reviewed text on the device and supports playback after reload
+
+#### Scenario: Editing retains audio
+- **WHEN** a person edits the optional details of a saved voice memory
+- **THEN** its original recording and translation remain attached and playable
+
+#### Scenario: Existing draft compatibility
+- **WHEN** the combined preview opens a memory saved by an earlier branch
+- **THEN** the memory remains readable and local, and does not enter the public sample collection
+
+#### Scenario: Recoverable capture
+- **WHEN** a save fails or another tab changes the edited memory
+- **THEN** the form retains pending words and presents a recovery action rather than silently overwriting saved data
