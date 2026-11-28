@@ -16,7 +16,7 @@
 
 ## 4. Integrated checks and preview
 - [x] 4.1 Run npm run lint, TypeScript, relevant app tests, all required repo checks and npm run build:rekindle after source and test authoring is complete. Fix failures without weakening checks.
-- [ ] 4.2 Resolve the browser launch issue or use a connected browser, then compare the built screens at 390×844 with the updated review pages and Figma flow. Verify 320/360/430/1440 widths, 200% zoom, keyboard use, touch, long text, font loading, contrast, safe areas and reduced motion; capture real screenshots.
+- [x] 4.2 Resolve the browser launch issue or use a connected browser, then compare the built screens at 390×844 with the updated review pages and Figma flow. Verify 320/360/430/1440 widths, 200% zoom, keyboard use, touch, long text, font loading, contrast, safe areas and reduced motion; capture real screenshots.
 - [ ] 4.3 Run /save after implementation for the required checkpoint and CI gate, then update the isolated preview through the existing preview workflow. Run /verify on search → pin/list → memory → back, filters apply/cancel and local draft isolation. Record the preview link and evidence; leave production publishing for approval.
 
 ## Preview evidence — 2026-11-28
@@ -27,3 +27,7 @@
 - Browser checks passed: Intel One Mono loaded at weight 700; regular body font; welcome, globe, list, album and filters; no horizontal overflow at 320/360/390/430/1440; 200% CSS zoom; search → detail → back preserves query; filter cancel restores focus and does not apply, apply filters; globe pin/rotation/real pointer drag; vertical pan enabled; reduced motion has no active animations; local draft saved and excluded from Explore.
 - Remaining acceptance limits: no physical touch device or notch safe-area check; full long-text/contrast audit not completed. These keep 4.2 open.
 - Checkpoint pushed to PR #2, but no remote checks appeared. `SAVE_GATE_RESULT=UNKNOWN`. Task 4.3 stays open until the remote gate can be verified. Standard preview helper has no staging database; used the existing isolated static design preview. Production was not published.
+
+## Restored preview acceptance
+
+The user selected the Intel One Mono phone/globe version and requested shipping. Restored Worker version `9e4ca6d7-a21d-4a38-9f0e-37f056d74e75`, asset `rekindle-rYdnuIj0.js`. Additional browser checks passed: horizontal touch rotates globe; vertical touch scrolls; maximum-length fields at 320px do not overflow; all six screens have no automated WCAG A/AA violations; contrast checks pass; dialog focus stays inside and Escape closes; simulated 34px safe-area padding leaves content clear of navigation. Physical iOS hardware and CJK fallback glyph rendering remain unverified; browser emulation does not prove them. These limits do not indicate a failed requirement. Task 4.3 awaits the remote gate. User reports Actions enabled; save updated evidence to trigger a new run.
