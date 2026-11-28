@@ -79,3 +79,5 @@ Existing React mini app and standalone entry, shared styles, local sample locati
 - **2026-11-28** — Build: all source and regression tests were authored before local checks. Visual, font-computed-style and touch acceptance remain with the preview check.
 
 - **2026-11-28** — Asked: build it → built the approved phone and globe scope. Preserved the parallel session’s exact welcome eyebrow, “Memories that don’t go cold”. Review fixes keep unlocated drafts reachable and verify drag/tap behavior directly.
+
+- **2026-11-28** — Verified: local checks and isolated preview browser journeys pass. Remote checks did not start for PR #2, so the gate remains unverified and publishing is blocked. Physical touch/safe-area and full long-text/contrast checks remain open.
