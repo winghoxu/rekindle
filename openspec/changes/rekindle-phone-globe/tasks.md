@@ -1,0 +1,20 @@
+# Tasks
+
+## 1. Ember visual system and phone shell
+- [ ] 1.1 Inspect current Figma nodes with design context and screenshots, then implement the review pages’ user-approved font/style overrides. Verify all static artwork slots against those references.
+- [ ] 1.2 Add official Intel One Mono regular/bold and OFL license to app assets; scope tokens to Ember. Update welcome, album, details and drafts with the shared typography and spacing. Verify computed font weights and no workspace-shell style change.
+- [ ] 1.3 Replace the album boolean with explicit view/history state and phone bottom navigation. Preserve existing local draft fields, validation and persistence. Author navigation/return regression tests alongside the code; expected behavior is recorded in the spec.
+
+## 2. Globe and list discovery
+- [ ] 2.1 Add stable location metadata and explicit sample collection membership; implement shared query/collection/place selectors. Author tests for matching IDs in globe/list, missing coordinates and local drafts excluded from Explore.
+- [ ] 2.2 Add locally licensed globe geometry and SVG projection with touch drag, rotation buttons and selectable visible pins. Verify no auto-spin, vertical page scroll, drag/tap distinction and reduced-motion behavior. Document geometry provenance and any pinned dependency.
+- [ ] 2.3 Build list, selected memory, empty results and globe-failure fallback. Author interaction tests for view switches and returning from details with context intact; all matching memories must remain reachable without map gestures.
+
+## 3. Phone album and filters
+- [ ] 3.1 Build compact timeline rows with existing plated artwork and a separate staged filter screen. Use existing single-value person/year/dish semantics. Author tests for Apply, Close/Escape, Clear, focus return and preserved search.
+- [ ] 3.2 Update app/REKINDLE.md with globe/list behavior, local-only data limits, font/geometry licenses and preview instructions. Verify it makes no audio, sharing or access-control claims.
+
+## 4. Integrated checks and preview
+- [ ] 4.1 Run npm run lint, TypeScript, relevant app tests, all required repo checks and npm run build:rekindle after source and test authoring is complete. Fix failures without weakening checks.
+- [ ] 4.2 Resolve the browser launch issue or use a connected browser, then compare the built screens at 390×844 with the updated review pages and Figma flow. Verify 320/360/430/1440 widths, 200% zoom, keyboard use, touch, long text, font loading, contrast, safe areas and reduced motion; capture real screenshots.
+- [ ] 4.3 Run /save after implementation for the required checkpoint and CI gate, then update the isolated preview through the existing preview workflow. Run /verify on search → pin/list → memory → back, filters apply/cancel and local draft isolation. Record the preview link and evidence; leave production publishing for approval.

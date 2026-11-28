@@ -1,0 +1,75 @@
+# Simplify the phone design and add the globe
+
+**Status:** in-progress
+
+## Why
+The current site opens a family album, but the Figma phone design centres on a globe and uses different navigation and layouts. Keep the Figma phone flow, with Intel One Mono, bolder headings and a simpler style based on the supplied food and recipe references. Preserve the working album and local drafts.
+
+## What Changes
+- Use Intel One Mono throughout, with bold headings and key actions. Make the globe the main welcome action and keep a clear album link. Use warm cream, red accents, plated food and more space.
+  ```page
+  Before: pages/before-welcome.html
+  After: pages/after-welcome.html
+  ```
+- Add the globe with selectable places, touch rotation, search, and Your family / Explore sample collections. Switch to a list without losing the search or selected collection. Open a memory and return to the same place.
+  ```page
+  Globe: pages/after-globe.html
+  List: pages/after-list.html
+  Explore: pages/after-explore.html
+  ```
+- Keep a clear way forward when search finds nothing or the globe cannot load.
+  ```page
+  No results: pages/after-empty.html
+  Globe unavailable: pages/after-map-unavailable.html
+  ```
+- Simplify the phone album with compact timeline rows, bottom navigation and a separate filter screen. Use thin dividers and fewer boxes. Keep the food on its illustrated plate, working details and local drafts. Apply filters together; Close leaves the previous filters unchanged.
+  ```page
+  Before: pages/before-album.html
+  Album: pages/after-album.html
+  Filters: pages/after-filters.html
+  Memory: pages/after-detail.html
+  Local draft: pages/after-draft.html
+  ```
+- Check the phone flow against Figma and the look against these updated review screens, then check smaller phones, desktop, keyboard use and reduced motion. Use sample labels and working actions in place of audio, account or privacy controls that this demo cannot provide.
+
+Non-goals: recording, translation, Ask the cook, real public sharing, accounts, or shared family storage. Voice work can be planned separately.
+
+## What the build needs
+- **Figma references**: Ready, the team Figma Phone page and five saved screen references.
+- **Existing website**: Ready, existing album code, plated food images, brand fonts and sample memories in this workspace.
+- **Fonts**: Ready, official Intel One Mono regular and bold web fonts with their license are included in the review assets.
+- **Sample data**: Ready, local sample data; no new service key is needed.
+- **Preview hosting**: Ready, the existing isolated preview address is recorded. Recheck deployment access and browser setup during the build. Live browser capture here failed because Chrome lacks a system library; the Before pages are labelled source reconstructions.
+
+## Capabilities
+### New Capabilities
+None.
+### Modified Capabilities
+- `family-album`: Add globe/list discovery, staged phone filters, consistent Intel One Mono styling and phone navigation. Preserve existing browsing, details and local draft promises.
+
+## Impact
+Existing React mini app and standalone entry, shared styles, local sample location data, exported globe artwork, Intel One Mono fonts and phone navigation. No database migration or external service integration.
+
+## Decision log
+- **2026-11-28** — Asked: build the Cloudflare page → user chose to build now.
+- **2026-11-28** — Assumed: start with the approved album and welcome flow, with sample content, because no family backend has been defined.
+- **2026-11-28** — Assumed: use the existing Cloudflare Worker hosting for this page, because the project is already configured as rekindle.
+
+- **2026-11-28** — Asked: apply https://github.com/heydamir/unslop and show plates and food images → use the added Figma food assets and polish the existing album.
+- **2026-11-28** — Assumed: retain the existing brand, timeline, filters and local draft behavior. Use matching food images only; memories without a matching photo retain the plate illustration.
+
+- **2026-11-28** — Asked: put the food on a plate → edit the supplied food images onto the red illustrated plate and remove the small plate badge.
+
+- **2026-11-28** — Asked which scope to explore → chose phone layout and a working globe/list with sample memories first.
+- **2026-11-28** — Asked where the follow-up belongs → chose the existing Rekindle family album work.
+- **2026-11-28** — Asked whether to plan → chose to prepare the changes and checks for review.
+- **2026-11-28** — Assumed: preserve local drafts and plated food assets, because they already work and the request changes phone layout and discovery.
+- **2026-11-28** — Assumed: unavailable recording, account and audio actions use honest demo labels or are omitted; no dead controls or implied privacy, because those services are outside this scope.
+- **2026-11-28** — Assumed: use a projected globe with touch and button rotation plus a list fallback, because it supports the designed globe without requiring a heavy 3D scene.
+
+- **2026-11-28** — Asked for Intel One Mono, more bold, better flow and a minimal style with three visual references → use one type family, bold hierarchy, thin dividers, warm cream and plated food across the app. This takes priority over the earlier Figma font choices.
+- **2026-11-28** — Assumed: apply the style to Ember phone and desktop, details and drafts, but not the surrounding workspace. Figma still defines the main flow.
+- **2026-11-28** — Assumed: make Explore the globe the welcome primary action and Open family album secondary, because discovery is the main missing phone feature.
+- **2026-11-28** — Assumed: continue in the follow-up folder retained in the same workspace after the original album was archived during planning; do not modify the shipped record.
+- **2026-11-28** — Build: read current full Figma context and screenshots for all five named phone nodes. The approved minimal review pages override their decorative artwork and font treatments. Existing plated food fills the approved welcome, list and detail slots. The globe uses Natural Earth 5.1.2 public-domain geometry with pinned d3-geo 3.1.1; no screenshot is used as a production map.
+- **2026-11-28** — Build: all source and regression tests were authored before local checks. Visual, font-computed-style and touch acceptance remain with the preview check.
