@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-rekindle
 dist-ssr
 coverage
 reports

@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vitest.config.runtime.ts"]
+  "include": ["vite.config.ts", "vite.rekindle.config.ts", "vitest.config.runtime.ts"]
 }
