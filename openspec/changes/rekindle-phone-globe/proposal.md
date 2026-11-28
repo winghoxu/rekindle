@@ -85,3 +85,5 @@ Existing React mini app and standalone entry, shared styles, local sample locati
 - **2026-11-28** — Asked: restore the earlier Intel One Mono globe design, then ship it; restored its exact preview version. Additional browser acceptance passed, with hardware/CJK limitations recorded in tasks. User reports enabling Actions; save this evidence to trigger checks.
 
 - **2026-11-28** — Assumed inside shipping: repair the shared optional binding types after the first enabled CI run and one rerun both failed. Wrangler regenerates types from this project, which has no live-line or memory bucket binding. Keep optional services fully typed, retain mini-app memory exclusions, and use the optional owner policy type. Regenerated declarations and all existing checks pass locally; no check was loosened.
+
+- 2026-11-28: The enabled remote build required a staging environment. Added a separate rekindle-staging Worker and database, without memory bindings or schedules. Production is unchanged. Exact branch build and binding parity pass; independent review found no issue. No checks were weakened.
