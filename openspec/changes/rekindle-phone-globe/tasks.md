@@ -31,3 +31,5 @@
 ## Restored preview acceptance
 
 The user selected the Intel One Mono phone/globe version and requested shipping. Restored Worker version `9e4ca6d7-a21d-4a38-9f0e-37f056d74e75`, asset `rekindle-rYdnuIj0.js`. Additional browser checks passed: horizontal touch rotates globe; vertical touch scrolls; maximum-length fields at 320px do not overflow; all six screens have no automated WCAG A/AA violations; contrast checks pass; dialog focus stays inside and Escape closes; simulated 34px safe-area padding leaves content clear of navigation. Physical iOS hardware and CJK fallback glyph rendering remain unverified; browser emulation does not prove them. These limits do not indicate a failed requirement. Task 4.3 awaits the remote gate. User reports Actions enabled; save updated evidence to trigger a new run.
+
+- CI repair: regenerated project binding types, added typed optional binding contracts, and kept memory exclusions. Compilation, 42 focused regression tests and all shared local checks pass. Remote checks now run; awaiting the repair run.

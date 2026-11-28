@@ -3,13 +3,14 @@
 import { dispatch, keyUses, registrations, type Route } from "../api/contract.ts";
 import { hasScreen } from "../employee-access/catalogue.ts";
 import { knowledgeReader, type KnowledgeReader } from "../employee-access/knowledge-reader.ts";
+import type { OptionalBindings } from "../bindings.ts";
 import type { AccessIdentity, PolicyEnv, RouteAccess } from "../access-slots.ts";
 
 // The memory store and the sign-in list key: a mini app is handed neither.
 type MemoryBindings = "MEMORY_DB" | "MEMORY_BUCKET" | "WONG_ACCESS_LOGIN_MANAGEMENT";
 
 /** Everything the Worker has but the memory store: the database, settings, and the route's saved keys. @public */
-export type AppEnv = Omit<Env, MemoryBindings> & PolicyEnv;
+export type AppEnv = Omit<Env & OptionalBindings, MemoryBindings | "WONG_OWNER_EMAIL"> & PolicyEnv;
 
 /** What a handler knows about its call. `identity` is null only on an open workspace. Only the Knowledge app's
  *  routes get `knowledge`, its read-only reader, and none of them the binding behind it. @public */

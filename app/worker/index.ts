@@ -7,6 +7,7 @@ import { APP_API, handleApp } from "./apps/index.ts";
 import { PUBLIC_KNOWLEDGE, publicKnowledge } from "./apps/knowledge/public.ts";
 import { accessFor, getAccessIdentity, humanEmail, openStarter, withRegistry, type AccessEnv, type AccessIdentity,
   type ConnectionEnv } from "./access-slots.ts";
+import type { OptionalBindings } from "./bindings.ts";
 import { memoryCaller } from "./memory-caller.ts";
 import { appPageDenied } from "./employee-access/apps.ts";
 import { CODE_GIT, gitSignIn } from "./employee-access/code.ts";
@@ -96,4 +97,4 @@ export default {
   async scheduled(_controller, env) {
     await accessFor(env).schedule();
   },
-} satisfies ExportedHandler<Env & AccessEnv & ConnectionEnv>;
+} satisfies ExportedHandler<Env & OptionalBindings & AccessEnv & ConnectionEnv>;
