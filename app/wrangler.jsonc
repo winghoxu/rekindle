@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rekindle",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-28",
+  // disallow_importable_env: code gets a binding only from its route's env,
+  // and a mini app's env lacks the memory store, so it can't import it.
+  "compatibility_flags": ["nodejs_compat", "disallow_importable_env"],
+  // Open site: no Access login wall (WORKSPACE_LOGIN "off" + no CF_ACCESS_* vars).
+  "assets": { "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "vars": {
+    "WONG_ENVIRONMENT": "production",
+    "WORKSPACE_LOGIN": "off",
+    "WONG_OWNER_EMAIL": "xujohn01@gmail.com"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "rekindle-db", "database_id": "81451d14-564d-4c47-8e06-31a0a95605c4", "migrations_dir": "../schema/migrations" },
+    // Session memory, production only. No migrations_dir: the memory skill migrates it.
+    { "binding": "MEMORY_DB", "database_name": "rekindle-memory", "database_id": "68a6ebb9-5f8d-4caf-a700-a4a48ed7e5a3" }
+  ],
+  "env": {
+    "local": {
+      "name": "rekindle-local",
+      "vars": {
+        "WONG_ENVIRONMENT": "local",
+        "WORKSPACE_LOGIN": "off",
+        "SKIP_AUTH": "true",
+        "WONG_OWNER_EMAIL": "xujohn01@gmail.com"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "rekindle-db", "database_id": "81451d14-564d-4c47-8e06-31a0a95605c4", "remote": false, "migrations_dir": "../schema/migrations" }]
+    }
+  }
+}

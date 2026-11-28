@@ -30,7 +30,14 @@
       "ship",
       "verify",
       "close"
-    ]
+    ],
+    "memory": {
+      "accountId": "a329f3ce3c665e8d78cd49f96f007621",
+      "databaseId": "68a6ebb9-5f8d-4caf-a700-a4a48ed7e5a3",
+      "database": "rekindle-memory",
+      "bucket": null,
+      "worker": "https://rekindle.xujohn01.workers.dev/_memory"
+    }
   },
   "installedAt": "2026-11-28"
 }
