@@ -19,6 +19,16 @@
     { "binding": "MEMORY_DB", "database_name": "rekindle-memory", "database_id": "68a6ebb9-5f8d-4caf-a700-a4a48ed7e5a3" }
   ],
   "env": {
+    "staging": {
+      "name": "rekindle-staging",
+      "vars": {
+        "WONG_ENVIRONMENT": "staging",
+        "WORKSPACE_LOGIN": "off",
+        "WONG_OWNER_EMAIL": "xujohn01@gmail.com"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "rekindle-staging-db", "database_id": "84bfdba9-d8b0-4269-9238-07900712326d", "migrations_dir": "../schema/migrations" }],
+      "triggers": { "crons": [] }
+    },
     "local": {
       "name": "rekindle-local",
       "vars": {

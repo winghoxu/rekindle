@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
+    "src/rekindle.tsx",
     "worker/index.ts",
     // The live line's own Worker (wrangler.line.jsonc).
     "worker/line-worker.ts",
@@ -16,7 +17,7 @@
   // The packages they import are still checked.
   "ignore": ["src/components/ui/**", "src/lib/utils.ts"],
   "vite": {
-    "config": ["vite.config.ts"]
+    "config": ["vite.config.ts", "vite.rekindle.config.ts"]
   },
   "vitest": {
     "config": ["vitest.config.ts", "vitest.config.runtime.ts"]

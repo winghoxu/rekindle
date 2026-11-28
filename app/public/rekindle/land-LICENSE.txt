@@ -1,0 +1,4 @@
+Natural Earth 1:110m land geometry, version 5.1.2.
+All Natural Earth raster and vector map data is in the public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson
