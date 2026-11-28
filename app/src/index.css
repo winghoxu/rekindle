@@ -50,13 +50,13 @@
 :root {
   --font: system-ui, sans-serif;
   --radius: 0.875rem;
-  --background: oklch(1 0 0);
+  --background: #fffbf7;
   --foreground: oklch(0.24 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0 0);
-  --primary: oklch(0.54 0.22 292);
+  --primary: #a71608;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.24 0 0);
@@ -65,9 +65,9 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.24 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.62 0.19 292);
+  --border: #ead3ca;
+  --input: #ead3ca;
+  --ring: #a71608;
   --shadow-low: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06);
   --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.12);
@@ -79,8 +79,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.76 0.13 292);
-  --primary-foreground: oklch(0.2 0.03 292);
+  --primary: #ffa99c;
+  --primary-foreground: #30140f;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -90,7 +90,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.62 0.19 292);
+  --ring: #ffa99c;
   --shadow-low: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.3);
   --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.5);
@@ -154,3 +154,12 @@
     animation: none;
   }
 }
+
+/* Ember keeps the drawing-led album in the shared page frame. */
+.ember-display { font-family: "Merge One", system-ui, sans-serif; font-weight: 400; letter-spacing: -0.035em; line-height: 1.15; }
+.ember-hand { font-family: "Caveat", Georgia, serif; font-style: normal; }
+.ember-app [data-slot="native-select-wrapper"] { width: 100%; }
+.ember-app [aria-current="page"] { color: var(--primary); background: var(--secondary); }
+
+@font-face { font-family: "Merge One"; src: url("/rekindle/merge-one.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/rekindle/caveat.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }

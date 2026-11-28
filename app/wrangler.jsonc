@@ -8,8 +8,11 @@
   "compatibility_flags": ["nodejs_compat", "disallow_importable_env"],
   // Open site: no Access login wall (WORKSPACE_LOGIN "off" + no CF_ACCESS_* vars).
   "assets": { "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "ai": { "binding": "AI" },
+  "ratelimits": [{ "name": "VOICE_RATE_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }],
   "vars": {
     "WONG_ENVIRONMENT": "production",
+    "VOICE_ENABLED": "false",
     "WORKSPACE_LOGIN": "off",
     "WONG_OWNER_EMAIL": "xujohn01@gmail.com"
   },
@@ -21,8 +24,11 @@
   "env": {
     "local": {
       "name": "rekindle-local",
+      "ai": { "binding": "AI" },
+      "ratelimits": [{ "name": "VOICE_RATE_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }],
       "vars": {
         "WONG_ENVIRONMENT": "local",
+        "VOICE_ENABLED": "false",
         "WORKSPACE_LOGIN": "off",
         "SKIP_AUTH": "true",
         "WONG_OWNER_EMAIL": "xujohn01@gmail.com"
